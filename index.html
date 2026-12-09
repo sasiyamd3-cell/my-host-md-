@@ -32,7 +32,7 @@ body::before{
     radial-gradient(ellipse 500px 400px at 85% 10%,#a98aff18,transparent 60%),
     radial-gradient(ellipse 700px 500px at 50% 100%,#4a2a8a20,transparent 70%);
 }
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:var(--purple);text-decoration:none}
 a:hover{text-decoration:underline}
@@ -89,7 +89,7 @@ a:hover{text-decoration:underline}
 .eyebrow{color:var(--purple);font-size:10px;letter-spacing:2px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
 .eyebrow::before{content:'';width:18px;height:2px;border-radius:2px;background:var(--purple)}
 .page-head h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px;font-weight:800;line-height:1.15}
-.page-head p{color:var(--muted);margin-top:8px;font-size:13px;max-width:600px}
+.page-head p{color:var(--muted);margin-top:8px;font-size:13px;max-width:640px}
 
 /* ============ PANELS ============ */
 .panel{
@@ -108,13 +108,15 @@ a:hover{text-decoration:underline}
 .field{margin-bottom:14px}
 .field label{display:block;color:var(--text-2);font-size:10px;letter-spacing:1.2px;font-weight:700;margin-bottom:8px;text-transform:uppercase}
 .field .hint{font-size:11px;color:var(--muted);margin-top:6px}
-input,select{
-  width:100%;height:44px;border:1px solid #ffffff14;background:#0b0b15;
+input,select,textarea{
+  width:100%;border:1px solid #ffffff14;background:#0b0b15;
   border-radius:var(--radius-sm);color:#fff;padding:0 13px;outline:none;transition:.18s;
 }
-input:hover,select:hover{border-color:#ffffff22}
-input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
-input::placeholder{color:var(--muted-2)}
+input,select{height:44px}
+textarea{padding:11px 13px;min-height:110px;resize:vertical;font-family:ui-monospace,'SF Mono',monospace;font-size:12px}
+input:hover,select:hover,textarea:hover{border-color:#ffffff22}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
+input::placeholder,textarea::placeholder{color:var(--muted-2)}
 
 /* ============ BUTTONS ============ */
 .btn{
@@ -129,10 +131,8 @@ input::placeholder{color:var(--muted-2)}
 .btn-secondary:hover{background:#ffffff14;color:#fff}
 .btn-danger{background:#f8717118;color:var(--red);border:1px solid #f8717130}
 .btn-danger:hover{background:#f8717126}
-.btn-ghost{background:transparent;color:var(--muted);padding:8px 10px}
-.btn-ghost:hover{color:#fff;background:#ffffff08}
 .btn-block{width:100%}
-.btn-sm{padding:8px 12px;font-size:12px}
+.btn-sm{padding:8px 11px;font-size:12px}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
 
 /* ============ BADGES ============ */
@@ -150,7 +150,7 @@ input::placeholder{color:var(--muted-2)}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
 /* ============ CARDS (apps) ============ */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
 .app-card{
   background:linear-gradient(160deg,var(--panel-2),#131322);
   border:1px solid var(--line);border-radius:var(--radius);
@@ -172,8 +172,17 @@ input::placeholder{color:var(--muted-2)}
 .app-meta .m-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .app-meta .m-key{color:var(--muted);font-size:11px}
 .app-meta .m-val{color:var(--text-2);font-weight:600;font-size:12px;overflow-wrap:anywhere;text-align:right}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap}
-.toolbar .btn{flex:1;min-width:0}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap}
+.toolbar .btn{flex:1 1 30%;min-width:0}
+
+/* ============ DRAWER / SUBPANEL FOR ENV & SSL ============ */
+.subbox{
+  margin-top:12px;padding:12px;border-radius:var(--radius-sm);
+  background:#0a0a14;border:1px solid var(--line-2);
+}
+.subbox h4{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--purple);margin-bottom:10px}
+.env-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
+.env-row input{height:36px;font-size:12px;font-family:ui-monospace,'SF Mono',monospace}
 
 /* ============ TABLE ============ */
 .table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line)}
@@ -193,7 +202,7 @@ pre{
   background:#080811;border:1px solid var(--line);padding:14px;border-radius:var(--radius-sm);
   color:#c8c4dd;font:12px/1.7 ui-monospace,'SF Mono',monospace;
 }
-pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
+pre.app-logs{margin-top:12px;max-height:280px;font-size:11px}
 
 /* ============ LOGIN ============ */
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
@@ -251,7 +260,7 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
 @media(max-width:600px){
   .panel{padding:17px}
   .cards{grid-template-columns:1fr}
-  .toolbar .btn{flex:1 1 100%}
+  .toolbar .btn{flex:1 1 46%}
   .login-card{padding:24px}
 }
 </style>
@@ -279,7 +288,7 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
       <button class="btn btn-primary btn-block" style="margin-top:6px">Sign in →</button>
     </form>
     <p class="muted" style="font-size:11px;text-align:center;margin-top:18px;color:var(--muted)">
-      Customer accounts are created by the administrator.
+      Enter your email & password to access your hosting dashboard.
     </p>
   </div>
 </div>
@@ -351,12 +360,12 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
       <div class="avatar" id="userAvatarMobile" style="width:32px;height:32px;font-size:12px">?</div>
     </div>
 
-    <!-- ============ DASHBOARD VIEW (admin) ============ -->
+    <!-- ============ DASHBOARD VIEW ============ -->
     <section id="view-dashboard" class="view">
       <div class="page-head">
         <p class="eyebrow">CONTROL CENTER</p>
         <h1 id="welcomeTitle">Dashboard</h1>
-        <p>Manage customer accounts, app assignments and deployments.</p>
+        <p>Manage customer accounts, app limits, custom apps, ENV vars, SSL and deployments.</p>
       </div>
 
       <div id="adminDashboard" class="hidden">
@@ -365,7 +374,7 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
             <div class="panel-head">
               <div>
                 <h2>Create customer</h2>
-                <div class="sub">Add a new customer account</div>
+                <div class="sub">Add a customer account & app slot limit</div>
               </div>
             </div>
             <form id="createUserForm">
@@ -375,7 +384,7 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
               </div>
               <div class="field">
                 <label>Temporary password</label>
-                <input id="newPassword" type="text" minlength="10" placeholder="Min 10 characters" required>
+                <input id="newPassword" type="text" minlength="1" placeholder="Enter password" required>
               </div>
               <div class="field">
                 <label>App limit</label>
@@ -389,7 +398,7 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
             <div class="panel-head">
               <div>
                 <h2>Create & assign app</h2>
-                <div class="sub">Deploy a new Heroku app</div>
+                <div class="sub">Create a Heroku app for a customer</div>
               </div>
             </div>
             <form id="createAppForm">
@@ -427,15 +436,43 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
       </div>
 
       <div id="customerDashboard" class="hidden">
-        <div class="panel">
-          <div class="panel-head">
-            <div>
-              <p class="eyebrow" style="margin-bottom:6px">YOUR HOSTING ACCOUNT</p>
-              <h2 style="margin:0">Assigned applications</h2>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow" style="margin-bottom:6px">YOUR HOSTING ACCOUNT</p>
+                <h2 style="margin:0">Slot allowance</h2>
+              </div>
+              <span id="quota" class="pill purple"></span>
             </div>
-            <span id="quota" class="pill purple"></span>
+            <p style="font-size:12px;color:var(--muted)">
+              Create apps with your own custom name up to your assigned app limit, deploy ZIPs, set ENV variables, and add SSL.
+            </p>
           </div>
-          <p class="muted" style="font-size:12px;color:var(--muted)">Only applications assigned to your account are shown here. Contact the administrator to request additional app slots.</p>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Create new app</h2>
+                <div class="sub">Enter a custom name within your limit</div>
+              </div>
+            </div>
+            <form id="customerCreateAppForm">
+              <div class="field">
+                <label>App name</label>
+                <input id="custAppName" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" minlength="3" maxlength="30" placeholder="my-custom-app" required>
+                <div class="hint">3–30 lowercase letters, numbers, or dashes</div>
+              </div>
+              <div class="field">
+                <label>Region</label>
+                <select id="custAppRegion">
+                  <option value="us">United States</option>
+                  <option value="eu">Europe</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-block">＋ Create App</button>
+            </form>
+          </div>
         </div>
         <div id="customerApps" class="cards"></div>
       </div>
@@ -446,15 +483,12 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
       <div class="page-head">
         <p class="eyebrow">CUSTOMER MANAGEMENT</p>
         <h1>Customers</h1>
-        <p>Manage customer accounts, limits and access.</p>
+        <p>Manage customer accounts, app limits and access.</p>
       </div>
       <div class="panel">
         <div class="panel-head">
           <div><h2>All customers</h2></div>
-          <button class="btn btn-secondary btn-sm" id="refreshUsers">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            Refresh
-          </button>
+          <button class="btn btn-secondary btn-sm" id="refreshUsers">Refresh</button>
         </div>
         <div class="table-wrap">
           <table>
@@ -470,15 +504,12 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
       <div class="page-head">
         <p class="eyebrow">APPLICATIONS</p>
         <h1>All assigned apps</h1>
-        <p>Manage deployments, view status and inspect logs.</p>
+        <p>Manage deployments, view status, ENV vars, SSL and inspect logs.</p>
       </div>
       <div class="panel">
         <div class="panel-head">
           <div><h2>Applications</h2></div>
-          <button class="btn btn-secondary btn-sm" id="refreshAdminApps">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-            Refresh
-          </button>
+          <button class="btn btn-secondary btn-sm" id="refreshAdminApps">Refresh</button>
         </div>
         <div id="adminApps" class="cards"></div>
       </div>
@@ -501,7 +532,7 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
       <div class="page-head">
         <p class="eyebrow">YOUR APPS</p>
         <h1>My applications</h1>
-        <p>Deploy, inspect logs and check status of your apps.</p>
+        <p>Create apps with your custom name, deploy ZIPs, manage ENV & SSL, and view logs.</p>
       </div>
       <div class="panel">
         <div class="panel-head">
@@ -518,15 +549,10 @@ pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
 <div class="toast-wrap" id="toastWrap"></div>
 
 <script>
-/* ============================================================
-   SASIYA HOST V2 — Redesigned UI
-   ============================================================ */
 const $ = id => document.getElementById(id);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 let currentUser = null;
-let currentView = 'dashboard';
 
-/* ---------- API ---------- */
 async function api(url, options = {}) {
   const r = await fetch(url, {
     credentials: 'same-origin',
@@ -541,41 +567,28 @@ async function api(url, options = {}) {
   return d;
 }
 
-/* ---------- Utils ---------- */
 function esc(v) {
   return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function initial(email) { return (email || '?').trim()[0].toUpperCase(); }
 
-/* ---------- Toast ---------- */
 function toast(message, type = 'success') {
   const wrap = $('toastWrap');
   const el = document.createElement('div');
   el.className = `toast ${type}`;
   el.innerHTML = `<div class="t-icon">${type === 'success' ? '✓' : '!'}</div><div>${esc(message)}</div>`;
   wrap.appendChild(el);
-  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(120%)'; setTimeout(() => el.remove(), 300); }, 3500);
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateX(120%)';
+    setTimeout(() => el.remove(), 300);
+  }, 3500);
 }
 
-/* ---------- Loading / empty ---------- */
-function skeleton(n = 3) {
-  return Array.from({ length: n }).map(() => `
-    <div class="app-card">
-      <div class="skeleton" style="width:60%;height:16px;margin-bottom:14px"></div>
-      <div class="skeleton" style="width:100%;height:32px;margin-bottom:12px"></div>
-      <div class="skeleton" style="width:80%;height:12px;margin-bottom:6px"></div>
-      <div class="skeleton" style="width:50%;height:12px"></div>
-    </div>`).join('');
-}
-function emptyState(title, text, icon = 'box') {
-  const icons = {
-    box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>',
-    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>'
-  };
-  return `<div class="empty-state" style="grid-column:1/-1">${icons[icon] || icons.box}<h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
+function emptyState(title, text) {
+  return `<div class="empty-state" style="grid-column:1/-1"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
 }
 
-/* ---------- App card ---------- */
 function appCard(name, isAdmin) {
   const safe = esc(name);
   return `<article class="app-card" id="card-${safe}">
@@ -594,17 +607,19 @@ function appCard(name, isAdmin) {
     <div class="toolbar">
       <button class="btn btn-secondary btn-sm" data-action="status" data-app="${safe}">Status</button>
       <button class="btn btn-secondary btn-sm" data-action="logs" data-app="${safe}">Logs</button>
+      <button class="btn btn-secondary btn-sm" data-action="env" data-app="${safe}">ENV</button>
+      <button class="btn btn-secondary btn-sm" data-action="ssl" data-app="${safe}">SSL</button>
       ${!isAdmin ? `<button class="btn btn-primary btn-sm" data-action="deploy" data-app="${safe}">Deploy ZIP</button><input class="hidden" type="file" accept=".zip" id="file-${safe}">` : ''}
       ${isAdmin ? `<button class="btn btn-danger btn-sm" data-action="delete" data-app="${safe}">Delete</button>` : ''}
     </div>
+    <div class="subbox hidden" id="envBox-${safe}"></div>
+    <div class="subbox hidden" id="sslBox-${safe}"></div>
     <pre class="app-logs hidden" id="logs-${safe}"></pre>
     <p class="notice" id="note-${safe}" style="font-size:11px;color:var(--muted);min-height:14px;margin-top:8px"></p>
   </article>`;
 }
 
-/* ---------- Navigation ---------- */
 function switchView(view) {
-  currentView = view;
   $$('.view').forEach(v => v.classList.add('hidden'));
   const el = $('view-' + view);
   if (el) { el.classList.remove('hidden'); el.classList.add('view'); }
@@ -612,6 +627,7 @@ function switchView(view) {
   closeSidebar();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+
 document.addEventListener('click', e => {
   const link = e.target.closest('[data-view]');
   if (link) { e.preventDefault(); switchView(link.dataset.view); }
@@ -620,19 +636,14 @@ $('hamburger').onclick = () => { $('sidebar').classList.add('open'); $('overlay'
 $('overlay').onclick = closeSidebar;
 function closeSidebar() { $('sidebar').classList.remove('open'); $('overlay').classList.remove('show'); }
 
-/* ---------- Auth ---------- */
-function showLogin() {
-  $('loginView').classList.remove('hidden');
-  $('appView').classList.add('hidden');
-}
-function showApp() {
-  $('loginView').classList.add('hidden');
-  $('appView').classList.remove('hidden');
-}
+function showLogin() { $('loginView').classList.remove('hidden'); $('appView').classList.add('hidden'); }
+function showApp() { $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); }
+
 async function start() {
   try { const d = await api('/api/me'); currentUser = d.user; render(d); }
   catch { showLogin(); }
 }
+
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = e.target.querySelector('button');
@@ -646,23 +657,279 @@ $('loginForm').addEventListener('submit', async e => {
   } catch (x) { toast(x.message, 'error'); }
   finally { btn.disabled = false; btn.textContent = 'Sign in →'; }
 });
+
 $('logoutBtn').onclick = async () => {
   try { await api('/api/logout', { method: 'POST' }); } finally { currentUser = null; showLogin(); }
 };
 
-/* ---------- Render ---------- */
+$('customerCreateAppForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Creating…';
+  try {
+    await api('/api/apps', {
+      method: 'POST',
+      body: JSON.stringify({ name: $('custAppName').value, region: $('custAppRegion').value })
+    });
+    toast('App created!');
+    $('custAppName').value = '';
+    await refresh();
+  } catch (x) { toast(x.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = '＋ Create App'; }
+});
+
+$('createUserForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await api('/api/admin/users', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: $('newEmail').value,
+        password: $('newPassword').value,
+        appLimit: Number($('newLimit').value)
+      })
+    });
+    toast('Customer created!');
+    e.target.reset();
+    loadUsers();
+  } catch (x) { toast(x.message, 'error'); }
+});
+
+$('createAppForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    await api('/api/admin/apps', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: $('assignEmail').value,
+        name: $('appName').value,
+        region: $('appRegion').value
+      })
+    });
+    toast('Heroku app created & assigned!');
+    e.target.reset();
+    loadAdminApps();
+    loadDashboardApps();
+  } catch (x) { toast(x.message, 'error'); }
+});
+
+async function loadUsers() {
+  try {
+    const d = await api('/api/admin/users');
+    $('customerCount').textContent = d.users.length;
+    $('usersTable').innerHTML = d.users.length ? d.users.map(u => `
+      <tr>
+        <td class="cell-email">${esc(u.email)}</td>
+        <td>${u.appCount} / ${u.appLimit}</td>
+        <td class="cell-limit"><input type="number" min="0" max="100" value="${u.appLimit}" id="lim-${u.id}"></td>
+        <td><span class="pill ${u.active ? 'green' : 'red'}">${u.active ? 'ACTIVE' : 'DISABLED'}</span></td>
+        <td class="row-actions">
+          <button class="btn btn-secondary btn-sm" onclick="saveLimit('${u.id}')">Save</button>
+          <button class="btn btn-secondary btn-sm" onclick="toggleUser('${u.id}', ${!u.active})">${u.active ? 'Disable' : 'Enable'}</button>
+        </td>
+      </tr>`).join('') : `<tr><td colspan="5">No customers yet</td></tr>`;
+  } catch (x) { toast(x.message, 'error'); }
+}
+
+window.saveLimit = async (id) => {
+  try {
+    await api(`/api/admin/users/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ appLimit: Number($('lim-' + id).value) })
+    });
+    toast('App limit updated');
+    loadUsers();
+  } catch (x) { toast(x.message, 'error'); }
+};
+
+window.toggleUser = async (id, active) => {
+  try {
+    await api(`/api/admin/users/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ active })
+    });
+    toast('Status updated');
+    loadUsers();
+  } catch (x) { toast(x.message, 'error'); }
+};
+
+async function loadAdminApps() {
+  try {
+    const d = await api('/api/admin/apps');
+    $('adminApps').innerHTML = d.apps.length
+      ? d.apps.map(a => appCard(a.appName, true)).join('')
+      : emptyState('No apps yet', 'Create and assign an app to a customer.');
+  } catch (x) { toast(x.message, 'error'); }
+}
+
+async function loadDashboardApps() {
+  try {
+    const d = await api('/api/admin/apps');
+    $('dashboardApps').innerHTML = d.apps.slice(0, 6).map(a => appCard(a.appName, true)).join('')
+      || emptyState('No apps yet', 'Create and assign an app to get started.');
+  } catch (_) {}
+}
+
+async function loadAudit() {
+  try {
+    const d = await api('/api/admin/audit');
+    $('auditLogs').textContent = d.logs.map(l => `[${new Date(l.createdAt).toLocaleString()}] ${l.actorEmail} -> ${l.action} (${l.target}) ${l.detail || ''}`).join('\n') || 'No logs.';
+  } catch (x) { $('auditLogs').textContent = x.message; }
+}
+
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('button[data-action]');
+  if (!btn) return;
+  const action = btn.dataset.action;
+  const appName = btn.dataset.app;
+
+  if (action === 'status') {
+    try {
+      const d = await api(`/api/apps/${encodeURIComponent(appName)}`);
+      const urlEl = $('url-' + appName);
+      const urlText = $('urlText-' + appName);
+      if (urlEl && d.app.webUrl) {
+        urlEl.href = d.app.webUrl;
+        urlEl.classList.remove('empty');
+        urlText.textContent = d.app.webUrl;
+      }
+      if ($('state-' + appName)) $('state-' + appName).textContent = d.app.state || 'unknown';
+      if ($('region-' + appName)) $('region-' + appName).textContent = d.app.region || 'us';
+      toast(`${appName}: ${d.app.state}`);
+    } catch (x) { toast(x.message, 'error'); }
+  }
+
+  if (action === 'logs') {
+    const pre = $('logs-' + appName);
+    pre.classList.remove('hidden');
+    pre.textContent = 'Fetching clear logs…';
+    try {
+      const d = await api(`/api/apps/${encodeURIComponent(appName)}/logs?lines=120`);
+      pre.textContent = d.logs || 'No log output.';
+    } catch (x) { pre.textContent = x.message; }
+  }
+
+  if (action === 'env') {
+    const box = $('envBox-' + appName);
+    box.classList.toggle('hidden');
+    if (box.classList.contains('hidden')) return;
+    box.innerHTML = '<h4>Environment Variables (ENV)</h4><div style="font-size:11px;color:var(--muted)">Loading…</div>';
+    try {
+      const d = await api(`/api/apps/${encodeURIComponent(appName)}/config-vars`);
+      const entries = Object.entries(d.configVars || {});
+      box.innerHTML = `
+        <h4>Environment Variables (ENV)</h4>
+        <div id="envRows-${appName}">
+          ${entries.map(([k, v]) => `
+            <div class="env-row">
+              <input value="${esc(k)}" data-env-key>
+              <input value="${esc(v)}" data-env-val>
+              <button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>
+            </div>`).join('')}
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button type="button" class="btn btn-secondary btn-sm" id="addEnv-${appName}">+ Add ENV</button>
+          <button type="button" class="btn btn-primary btn-sm" id="saveEnv-${appName}">Save ENV</button>
+        </div>`;
+      $('addEnv-' + appName).onclick = () => {
+        const row = document.createElement('div');
+        row.className = 'env-row';
+        row.innerHTML = `<input placeholder="KEY_NAME" data-env-key><input placeholder="VALUE" data-env-val><button type="button" class="btn btn-danger btn-sm" onclick="this.parentElement.remove()">✕</button>`;
+        $('envRows-' + appName).appendChild(row);
+      };
+      $('saveEnv-' + appName).onclick = async () => {
+        const payload = {};
+        $$('.env-row', $('envRows-' + appName)).forEach(r => {
+          const k = r.querySelector('[data-env-key]')?.value.trim();
+          const v = r.querySelector('[data-env-val]')?.value ?? '';
+          if (k) payload[k] = v;
+        });
+        try {
+          await api(`/api/apps/${encodeURIComponent(appName)}/config-vars`, {
+            method: 'PATCH',
+            body: JSON.stringify({ configVars: payload })
+          });
+          toast('ENV variables saved!');
+        } catch (x) { toast(x.message, 'error'); }
+      };
+    } catch (x) { box.innerHTML = `<div style="color:var(--red);font-size:12px">${esc(x.message)}</div>`; }
+  }
+
+  if (action === 'ssl') {
+    const box = $('sslBox-' + appName);
+    box.classList.toggle('hidden');
+    if (box.classList.contains('hidden')) return;
+    box.innerHTML = `
+      <h4>SSL Certificate (SNI)</h4>
+      <div id="sslList-${appName}" style="font-size:11px;color:var(--muted);margin-bottom:8px">Loading SSL endpoints…</div>
+      <div class="field"><label>Certificate Chain (PEM)</label><textarea id="sslCert-${appName}" placeholder="-----BEGIN CERTIFICATE-----"></textarea></div>
+      <div class="field"><label>Private Key (PEM)</label><textarea id="sslKey-${appName}" placeholder="-----BEGIN PRIVATE KEY-----"></textarea></div>
+      <button type="button" class="btn btn-primary btn-sm" id="addSsl-${appName}">Add SSL Certificate</button>`;
+    try {
+      const d = await api(`/api/apps/${encodeURIComponent(appName)}/ssl`);
+      $('sslList-' + appName).textContent = d.endpoints.length
+        ? d.endpoints.map(ep => `CNAME: ${ep.cname} | Expires: ${ep.expiresAt || 'N/A'}`).join(' • ')
+        : 'No SSL endpoints configured yet.';
+    } catch (x) { $('sslList-' + appName).textContent = x.message; }
+
+    $('addSsl-' + appName).onclick = async () => {
+      try {
+        await api(`/api/apps/${encodeURIComponent(appName)}/ssl`, {
+          method: 'POST',
+          body: JSON.stringify({
+            certificateChain: $('sslCert-' + appName).value,
+            privateKey: $('sslKey-' + appName).value
+          })
+        });
+        toast('SSL certificate added!');
+      } catch (x) { toast(x.message, 'error'); }
+    };
+  }
+
+  if (action === 'deploy') {
+    const input = $('file-' + appName);
+    input.value = '';
+    input.onchange = async () => {
+      if (!input.files?.[0]) return;
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      $('note-' + appName).textContent = 'Uploading & starting Heroku build…';
+      try {
+        const d = await api(`/api/apps/${encodeURIComponent(appName)}/deploy`, { method: 'POST', body: fd });
+        $('note-' + appName).textContent = `Build started (${d.buildId}) — status: ${d.status}`;
+        toast('ZIP deployed to Heroku build!');
+      } catch (x) {
+        $('note-' + appName).textContent = x.message;
+        toast(x.message, 'error');
+      }
+    };
+    input.click();
+  }
+
+  if (action === 'delete') {
+    if (!confirm(`Delete ${appName} permanently from Heroku?`)) return;
+    try {
+      await api(`/api/admin/apps/${encodeURIComponent(appName)}`, { method: 'DELETE' });
+      toast('App deleted');
+      loadAdminApps();
+      loadDashboardApps();
+    } catch (x) { toast(x.message, 'error'); }
+  }
+});
+
+$('refreshUsers').onclick = loadUsers;
+$('refreshAdminApps').onclick = loadAdminApps;
+
 function render(d) {
   showApp();
   const isAdmin = d.user.role === 'admin';
   currentUser = d.user;
 
-  // User chip
   $('userEmail').textContent = d.user.email;
   $('userRole').textContent = d.user.role.toUpperCase();
   $('userAvatar').textContent = initial(d.user.email);
   $('userAvatarMobile').textContent = initial(d.user.email);
 
-  // Nav
   $('adminNav').classList.toggle('hidden', !isAdmin);
   $('customerNav').classList.toggle('hidden', isAdmin);
   $('adminDashboard').classList.toggle('hidden', !isAdmin);
@@ -677,180 +944,20 @@ function render(d) {
     switchView('dashboard');
   } else {
     $('welcomeTitle').textContent = 'Welcome back, ' + d.user.email.split('@')[0];
-    $('quota').textContent = `${d.apps.length} / ${d.user.appLimit} APPS`;
-    $('quotaMobile').textContent = `${d.apps.length} / ${d.user.appLimit} APPS`;
+    const qText = `${d.apps.length} / ${d.user.appLimit} APPS`;
+    $('quota').textContent = qText;
+    $('quotaMobile').textContent = qText;
     const html = d.apps.length
       ? d.apps.map(a => appCard(a.appName, false)).join('')
-      : emptyState('No apps assigned yet', 'Please contact your administrator to get apps assigned to your account.');
+      : emptyState('No apps created yet', 'Use the "Create new app" form above to create an app within your slot limit.');
     $('customerApps').innerHTML = html;
     $('customerAppsMobile').innerHTML = html;
-    switchView('myapps');
+    switchView('dashboard');
   }
 }
 
 async function refresh() { const d = await api('/api/me'); render(d); }
 
-/* ---------- Data loaders ---------- */
-async function loadUsers() {
-  $('usersTable').innerHTML = `<tr><td colspan="5"><div class="skeleton" style="height:20px"></div></td></tr>`;
-  try {
-    const d = await api('/api/admin/users');
-    $('customerCount').textContent = d.users.length;
-    $('usersTable').innerHTML = d.users.length
-      ? d.users.map(u => `<tr>
-          <td class="cell-email">${esc(u.email)}</td>
-          <td><span class="pill">${u.appCount}</span></td>
-          <td class="cell-limit"><input type="number" min="0" max="100" value="${u.appLimit}" id="limit-${u.id}"></td>
-          <td>${u.active ? '<span class="pill green"><span class="dot"></span>Active</span>' : '<span class="pill red"><span class="dot"></span>Disabled</span>'}</td>
-          <td><div class="row-actions">
-            <button class="btn btn-secondary btn-sm" data-user="${u.id}">Save</button>
-            <button class="btn btn-ghost btn-sm" data-toggle="${u.id}" data-active="${u.active}">${u.active ? 'Disable' : 'Enable'}</button>
-          </div></td>
-        </tr>`).join('')
-      : `<tr><td colspan="5">${emptyState('No customers yet', 'Create your first customer account to get started.', 'users')}</td></tr>`;
-  } catch (e) { toast(e.message, 'error'); }
-}
-
-async function loadAdminApps() {
-  $('adminApps').innerHTML = skeleton(3);
-  try {
-    const d = await api('/api/admin/apps');
-    $('adminApps').innerHTML = d.apps.length
-      ? d.apps.map(a => `<article class="app-card">
-          <div class="app-head"><h3>${esc(a.appName)}</h3><span class="pill green"><span class="dot"></span>Live</span></div>
-          <div class="app-meta">
-            <div class="m-row"><span class="m-key">Assigned to</span><span class="m-val">${esc(a.assignedEmail)}</span></div>
-          </div>
-        </article>`).join('')
-      : emptyState('No apps assigned yet', 'Create an app and assign it to a customer to see it here.');
-  } catch (e) { $('adminApps').innerHTML = emptyState('Error loading apps', e.message); }
-}
-
-async function loadDashboardApps() {
-  $('dashboardApps').innerHTML = skeleton(2);
-  try {
-    const d = await api('/api/admin/apps');
-    $('dashboardApps').innerHTML = d.apps.length
-      ? d.apps.slice(0, 6).map(a => `<article class="app-card">
-          <div class="app-head"><h3>${esc(a.appName)}</h3><span class="pill green"><span class="dot"></span>Live</span></div>
-          <div class="app-meta"><div class="m-row"><span class="m-key">Owner</span><span class="m-val">${esc(a.assignedEmail)}</span></div></div>
-        </article>`).join('')
-      : emptyState('No apps yet', 'Apps you create will appear here.');
-  } catch (e) { $('dashboardApps').innerHTML = emptyState('Error', e.message); }
-}
-
-async function loadAudit() {
-  try {
-    const d = await api('/api/admin/audit');
-    $('auditLogs').textContent = d.logs.length
-      ? d.logs.map(x => `${new Date(x.createdAt).toLocaleString()}  |  ${x.actorEmail}  |  ${x.action}  |  ${x.target}  |  ${x.detail || ''}`).join('\n')
-      : 'No activity yet.';
-  } catch (e) { $('auditLogs').textContent = e.message; }
-}
-
-/* ---------- Forms ---------- */
-$('createUserForm').onsubmit = async e => {
-  e.preventDefault();
-  const btn = e.target.querySelector('button');
-  btn.disabled = true;
-  try {
-    const d = await api('/api/admin/users', {
-      method: 'POST',
-      body: JSON.stringify({ email: $('newEmail').value, password: $('newPassword').value, appLimit: Number($('newLimit').value) })
-    });
-    toast(`Customer created: ${d.user.email}`);
-    e.target.reset(); $('newLimit').value = 1;
-    loadUsers();
-  } catch (x) { toast(x.message, 'error'); }
-  finally { btn.disabled = false; }
-};
-
-$('createAppForm').onsubmit = async e => {
-  e.preventDefault();
-  const btn = e.target.querySelector('button');
-  btn.disabled = true; btn.textContent = 'Creating…';
-  try {
-    const d = await api('/api/admin/apps', {
-      method: 'POST',
-      body: JSON.stringify({ email: $('assignEmail').value, name: $('appName').value, region: $('appRegion').value })
-    });
-    toast(`App created and assigned: ${d.app.appName}`);
-    e.target.reset();
-    loadAdminApps(); loadUsers(); loadDashboardApps();
-  } catch (x) { toast(x.message, 'error'); }
-  finally { btn.disabled = false; btn.textContent = 'Create on Heroku & assign'; }
-};
-
-/* ---------- User table actions ---------- */
-$('usersTable').addEventListener('click', async e => {
-  const b = e.target.closest('button');
-  if (!b) return;
-  try {
-    if (b.dataset.user) {
-      const id = b.dataset.user;
-      await api(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ appLimit: Number($(`limit-${id}`).value) }) });
-      toast('Limit updated');
-    } else if (b.dataset.toggle) {
-      await api(`/api/admin/users/${b.dataset.toggle}`, { method: 'PATCH', body: JSON.stringify({ active: b.dataset.active !== 'true' }) });
-      toast('Account status updated');
-    }
-    await loadUsers();
-  } catch (x) { toast(x.message, 'error'); }
-});
-
-$('refreshUsers').onclick = loadUsers;
-$('refreshAdminApps').onclick = loadAdminApps;
-
-/* ---------- App actions (delegated) ---------- */
-document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-action]');
-  if (!b) return;
-  const action = b.dataset.action, name = b.dataset.app;
-  const note = $(`note-${name}`);
-  try {
-    if (action === 'status') {
-      const d = await api(`/api/apps/${encodeURIComponent(name)}`);
-      $(`state-${name}`).textContent = d.app.state;
-      $(`region-${name}`).textContent = d.app.region;
-      const urlEl = $(`url-${name}`), urlText = $(`urlText-${name}`);
-      if (d.app.webUrl) {
-        urlEl.href = d.app.webUrl; urlEl.classList.remove('empty');
-        urlText.textContent = d.app.webUrl.replace(/^https?:\/\//, '');
-      }
-    }
-    if (action === 'logs') {
-      const d = await api(`/api/apps/${encodeURIComponent(name)}/logs?lines=100`);
-      const pre = $(`logs-${name}`);
-      pre.classList.remove('hidden');
-      pre.textContent = d.logs || 'No log output returned.';
-    }
-    if (action === 'deploy') { $(`file-${name}`).click(); }
-    if (action === 'delete') {
-      if (!confirm(`Permanently delete ${name} from Heroku?`)) return;
-      await api(`/api/admin/apps/${encodeURIComponent(name)}`, { method: 'DELETE' });
-      toast(`Deleted ${name}`);
-      await loadAdminApps(); await loadUsers(); await loadDashboardApps();
-    }
-  } catch (x) { if (note) note.textContent = x.message; toast(x.message, 'error'); }
-});
-
-/* ---------- File upload ---------- */
-document.addEventListener('change', async e => {
-  if (!e.target.matches('input[type="file"][id^="file-"]')) return;
-  const name = e.target.id.slice(5), file = e.target.files[0];
-  if (!file) return;
-  const note = $(`note-${name}`);
-  note.textContent = 'Uploading ZIP and starting Heroku build…';
-  const fd = new FormData(); fd.append('file', file);
-  try {
-    const d = await api(`/api/apps/${encodeURIComponent(name)}/deploy`, { method: 'POST', body: fd });
-    note.textContent = `${d.message} Build ID: ${d.buildId}`;
-    toast('Deployment started successfully');
-  } catch (x) { note.textContent = x.message; toast(x.message, 'error'); }
-  finally { e.target.value = ''; }
-});
-
-/* ---------- Boot ---------- */
 start();
 </script>
 </body>
