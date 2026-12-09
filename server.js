@@ -6,9 +6,8 @@ import MongoStore from "connect-mongo";
 import bcrypt from "bcryptjs";
 import axios from "axios";
 import helmet from "helmet";
+import crypto from "node:crypto";
 import rateLimit from "express-rate-limit";
-import multer from "multer";
-import unzipper from "unzipper";
 import { c as tarCreate, x as tarExtract } from "tar";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -18,8 +17,12 @@ import { fileURLToPath } from "node:url";
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const MAX_UPLOAD_MB = Math.min(Math.max(Number(process.env.MAX_UPLOAD_MB || 50), 1), 100);
 const SESSION_SECRET = process.env.SESSION_SECRET || "";
+
+// Hardcoded GitHub OAuth & App URL
+const GITHUB_CLIENT_ID = "Ov23li9thdgq9rpiRGkj";
+const GITHUB_CLIENT_SECRET = process.env.GITHUB_CLIENT_SECRET || "YOUR_GITHUB_CLIENT_SECRET";
+const APP_BASE_URL = "https://my-2-4e3500679bf4.herokuapp.com";
 
 if (!process.env.MONGODB_URI || !process.env.HEROKU_API_KEY || SESSION_SECRET.length < 32) {
   console.error("Missing MONGODB_URI / HEROKU_API_KEY or SESSION_SECRET is shorter than 32 characters.");
@@ -29,8 +32,8 @@ if (!process.env.MONGODB_URI || !process.env.HEROKU_API_KEY || SESSION_SECRET.le
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(express.json({ limit: "512kb" }));
-app.use(express.urlencoded({ extended: false }));
+app.use(express.json({ limit: "25mb" }));
+app.use(express.urlencoded({ extended: false, limit: "25mb" }));
 
 const UserSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
@@ -38,6 +41,10 @@ const UserSchema = new mongoose.Schema({
   role: { type: String, enum: ["admin", "customer", "user"], default: "customer" },
   appLimit: { type: Number, default: 1, min: 0, max: 100 },
   active: { type: Boolean, default: true },
+  githubUsername: { type: String, default: "" },
+  githubAvatar: { type: String, default: "" },
+  githubAccessToken: { type: String, default: "" },
+  githubConnectedAt: Date,
   createdAt: { type: Date, default: Date.now }
 });
 
@@ -48,7 +55,8 @@ const HostedAppSchema = new mongoose.Schema({
   assignedEmail: { type: String, required: true, lowercase: true },
   githubRepo: { type: String, default: "" },
   githubBranch: { type: String, default: "main" },
-  githubToken: { type: String, default: "" },
+  autoDeploy: { type: Boolean, default: false },
+  lastCommitSha: { type: String, default: "" },
   createdAt: { type: Date, default: Date.now },
   lastDeployAt: Date
 });
@@ -91,6 +99,19 @@ const DYNO_RAM_MAP = {
 
 function getDynoRam(size) {
   return DYNO_RAM_MAP[String(size || "").toLowerCase()] || "512 MB";
+}
+
+function getBaseUrl() {
+  return APP_BASE_URL.replace(/\/+$/, "");
+}
+
+function ghAuthHeaders(token = "") {
+  const h = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "Sasiya-Host-V2"
+  };
+  if (token) h.Authorization = `Bearer ${token}`;
+  return h;
 }
 
 const asyncHandler = (fn) => (req, res, next) =>
@@ -186,45 +207,185 @@ async function ownedApp(req, res, next) {
   }
 }
 
-async function deploySourceDirectoryToHeroku(appName, sourceDir, req) {
-  const packageJson = JSON.parse(await fs.readFile(path.join(sourceDir, "package.json"), "utf8"));
-  if (!packageJson.scripts?.start) {
-    throw new Error("package.json must define a start script.");
+async function removeHeavyDirs(rootDir) {
+  const entries = await fs.readdir(rootDir, { withFileTypes: true }).catch(() => []);
+  for (const entry of entries) {
+    if (entry.isDirectory() && (entry.name === "node_modules" || entry.name === ".git")) {
+      await fs.rm(path.join(rootDir, entry.name), { recursive: true, force: true }).catch(() => {});
+    }
+  }
+}
+
+// Push uploaded files directly to a GitHub repository
+async function uploadFilesToGithubRepo({ token, repoFull, branch, files }) {
+  if (!token) throw new Error("Connect your GitHub account first.");
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repoFull)) {
+    throw new Error("Invalid repository name.");
+  }
+  if (!Array.isArray(files) || !files.length) {
+    throw new Error("Select at least one file to upload.");
   }
 
-  const tempTar = path.join(os.tmpdir(), `sasiya-pkg-${Date.now()}.tgz`);
-  await tarCreate(
-    {
-      gzip: true,
-      file: tempTar,
-      cwd: sourceDir,
-      filter: (p) => !p.includes("node_modules") && !p.includes(".git")
-    },
-    ["."]
-  );
-  const archiveBuffer = await fs.readFile(tempTar);
-  await fs.rm(tempTar, { force: true }).catch(() => {});
+  const targetBranch = branch || "main";
+  const results = [];
 
-  const source = await heroku.post(`/apps/${encodeURIComponent(appName)}/sources`);
-  const putUrl = new URL(source.data.source_blob.put_url);
-  if (putUrl.protocol !== "https:") throw new Error("Heroku returned an invalid source upload URL.");
+  for (const file of files) {
+    const cleanPath = String(file.path || "")
+      .replace(/^\/+/, "")
+      .replace(/\.\./g, "")
+      .trim();
+    if (!cleanPath) continue;
 
-  const putResponse = await fetch(putUrl, {
-    method: "PUT",
-    headers: { "Content-Type": "application/octet-stream" },
-    body: archiveBuffer,
-    signal: AbortSignal.timeout(120000)
-  });
-  if (!putResponse.ok) throw new Error(`Source upload failed (${putResponse.status}).`);
+    let sha;
+    const getUrl = `https://api.github.com/repos/${repoFull}/contents/${encodeURIComponent(cleanPath)}?ref=${encodeURIComponent(targetBranch)}`;
+    const existingRes = await fetch(getUrl, {
+      headers: ghAuthHeaders(token),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (existingRes.ok) {
+      const existingData = await existingRes.json();
+      if (existingData?.sha) sha = existingData.sha;
+    }
 
-  const build = await heroku.post(`/apps/${encodeURIComponent(appName)}/builds`, {
-    source_blob: { url: source.data.source_blob.get_url }
-  });
+    const base64Content = Buffer.from(String(file.contentBase64 || ""), "base64").toString("base64");
+    const putBody = {
+      message: `Upload ${cleanPath} via SASIYA HOST V2`,
+      content: base64Content,
+      branch: targetBranch
+    };
+    if (sha) putBody.sha = sha;
 
-  req.hostedApp.lastDeployAt = new Date();
-  await req.hostedApp.save();
-  await audit(req, "DEPLOY_APP", appName, `build=${build.data.id}`);
-  return build.data;
+    const putRes = await fetch(
+      `https://api.github.com/repos/${repoFull}/contents/${encodeURIComponent(cleanPath)}`,
+      {
+        method: "PUT",
+        headers: {
+          ...ghAuthHeaders(token),
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(putBody),
+        signal: AbortSignal.timeout(20000)
+      }
+    );
+
+    if (!putRes.ok) {
+      const errText = await putRes.text().catch(() => "");
+      throw new Error(`Failed to upload ${cleanPath} (${putRes.status}): ${errText.slice(0, 200)}`);
+    }
+    results.push(cleanPath);
+  }
+
+  if (!results.length) throw new Error("No valid files to upload.");
+  return results;
+}
+
+// Download GitHub repo archive, pack clean tar.gz, upload to Heroku & trigger build
+async function deployGithubRepoToHeroku(hostedAppRecord, token = "", actorEmail = "system") {
+  const repoFull = hostedAppRecord.githubRepo;
+  const branch = hostedAppRecord.githubBranch || "main";
+  if (!repoFull) throw new Error("Select a GitHub repository first.");
+
+  let latestSha = "";
+  try {
+    const branchRes = await fetch(
+      `https://api.github.com/repos/${repoFull}/branches/${encodeURIComponent(branch)}`,
+      { headers: ghAuthHeaders(token), signal: AbortSignal.timeout(15000) }
+    );
+    if (branchRes.ok) {
+      const branchJson = await branchRes.json();
+      latestSha = branchJson.commit?.sha || "";
+    }
+  } catch (_) {}
+
+  const tarballUrl = `https://codeload.github.com/${repoFull}/tar.gz/refs/heads/${encodeURIComponent(branch)}`;
+  const ghRes = await fetch(tarballUrl, { headers: ghAuthHeaders(token), signal: AbortSignal.timeout(60000) });
+  if (!ghRes.ok) {
+    throw new Error(`Failed to fetch GitHub repository (${ghRes.status}). Check repo/branch or reconnect GitHub.`);
+  }
+
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "sasiya-gh-"));
+  try {
+    const tgzPath = path.join(tempDir, "repo.tgz");
+    const extractDir = path.join(tempDir, "extracted");
+    const archivePath = path.join(tempDir, "source.tgz");
+    await fs.mkdir(extractDir);
+
+    const rawBytes = Buffer.from(await ghRes.arrayBuffer());
+    if (rawBytes.length < 16) {
+      throw new Error("Downloaded GitHub archive is empty or invalid.");
+    }
+    await fs.writeFile(tgzPath, rawBytes);
+
+    await tarExtract({
+      file: tgzPath,
+      cwd: extractDir,
+      strip: 1
+    });
+
+    await removeHeavyDirs(extractDir);
+
+    const pkgPath = path.join(extractDir, "package.json");
+    let packageJson;
+    try {
+      packageJson = JSON.parse(await fs.readFile(pkgPath, "utf8"));
+    } catch {
+      throw new Error("package.json not found in selected repository. Upload package.json with a start script first.");
+    }
+    if (!packageJson.scripts?.start) {
+      throw new Error("package.json must define a start script.");
+    }
+
+    const entriesToPack = await fs.readdir(extractDir);
+    if (!entriesToPack.length) {
+      throw new Error("Extracted repository folder is empty.");
+    }
+
+    await tarCreate(
+      {
+        gzip: true,
+        file: archivePath,
+        cwd: extractDir
+      },
+      entriesToPack
+    );
+
+    const archiveBuffer = await fs.readFile(archivePath);
+    if (!archiveBuffer.length) {
+      throw new Error("Failed to build deployment archive.");
+    }
+
+    const appName = hostedAppRecord.herokuAppName;
+    const source = await heroku.post(`/apps/${encodeURIComponent(appName)}/sources`);
+    const putUrl = new URL(source.data.source_blob.put_url);
+    if (putUrl.protocol !== "https:") throw new Error("Heroku returned an invalid source upload URL.");
+
+    const putResponse = await fetch(putUrl, {
+      method: "PUT",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: archiveBuffer,
+      signal: AbortSignal.timeout(120000)
+    });
+    if (!putResponse.ok) throw new Error(`Source upload failed (${putResponse.status}).`);
+
+    const build = await heroku.post(`/apps/${encodeURIComponent(appName)}/builds`, {
+      source_blob: { url: source.data.source_blob.get_url }
+    });
+
+    hostedAppRecord.lastDeployAt = new Date();
+    if (latestSha) hostedAppRecord.lastCommitSha = latestSha;
+    await hostedAppRecord.save();
+
+    await Audit.create({
+      actorEmail,
+      action: "GITHUB_DEPLOY",
+      target: appName,
+      detail: `${repoFull}@${branch} build=${build.data.id}`
+    }).catch(() => {});
+
+    return build.data;
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+  }
 }
 
 app.use(
@@ -244,7 +405,6 @@ app.use(
 );
 
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: "draft-7", legacyHeaders: false });
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_UPLOAD_MB * 1024 * 1024, files: 1 } });
 
 app.get("/", (_req, res) => res.sendFile(path.join(ROOT, "index.html")));
 app.get("/favicon.ico", (_req, res) => res.status(204).end());
@@ -303,7 +463,7 @@ app.get(
   "/api/me",
   requireAuth,
   asyncHandler(async (req, res) => {
-    const user = await User.findById(req.session.user.id).select("email role appLimit active");
+    const user = await User.findById(req.session.user.id).select("email role appLimit active githubUsername githubAvatar githubAccessToken");
     if (!user || !user.active) return res.status(401).json({ success: false, message: "Account disabled." });
     const apps = await HostedApp.find({ owner: user._id }).sort({ createdAt: -1 });
     res.json({
@@ -314,15 +474,180 @@ app.get(
         role: user.role,
         appLimit: user.appLimit,
         usedApps: apps.length,
-        remainingSlots: Math.max(0, user.appLimit - apps.length)
+        remainingSlots: Math.max(0, user.appLimit - apps.length),
+        githubConnected: Boolean(user.githubAccessToken),
+        githubUsername: user.githubUsername || "",
+        githubAvatar: user.githubAvatar || ""
       },
       apps: apps.map((a) => ({
         appName: a.herokuAppName,
         assignedEmail: a.assignedEmail,
         githubRepo: a.githubRepo || "",
+        autoDeploy: Boolean(a.autoDeploy),
         createdAt: a.createdAt,
         lastDeployAt: a.lastDeployAt
       }))
+    });
+  })
+);
+
+// GitHub OAuth Connect button flow
+app.get("/api/github/connect", requireAuth, (req, res) => {
+  if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET || GITHUB_CLIENT_SECRET === "YOUR_GITHUB_CLIENT_SECRET") {
+    return res.status(500).send("Set GITHUB_CLIENT_SECRET in server.js or environment variables.");
+  }
+  const state = crypto.randomBytes(20).toString("hex");
+  const returnApp = validAppName(String(req.query.app || "")) ? String(req.query.app) : "";
+  req.session.ghOauthState = state;
+  req.session.ghReturnApp = returnApp;
+
+  const redirectUri = `${getBaseUrl()}/api/github/callback`;
+  const params = new URLSearchParams({
+    client_id: GITHUB_CLIENT_ID,
+    redirect_uri: redirectUri,
+    scope: "repo read:user",
+    state
+  });
+  res.redirect(`https://github.com/login/oauth/authorize?${params.toString()}`);
+});
+
+app.get(
+  "/api/github/callback",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { code, state } = req.query;
+    const expectedState = req.session.ghOauthState;
+    const returnApp = req.session.ghReturnApp || "";
+    delete req.session.ghOauthState;
+    delete req.session.ghReturnApp;
+
+    if (!code || !state || state !== expectedState) {
+      return res.redirect(`/?gh_error=invalid_state`);
+    }
+
+    const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_id: GITHUB_CLIENT_ID,
+        client_secret: GITHUB_CLIENT_SECRET,
+        code: String(code)
+      }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const tokenData = await tokenRes.json();
+    const accessToken = tokenData.access_token;
+    if (!accessToken) {
+      return res.redirect(`/?gh_error=token_failed`);
+    }
+
+    const ghUserRes = await fetch("https://api.github.com/user", {
+      headers: ghAuthHeaders(accessToken),
+      signal: AbortSignal.timeout(15000)
+    });
+    const ghUser = ghUserRes.ok ? await ghUserRes.json() : {};
+
+    await User.findByIdAndUpdate(req.session.user.id, {
+      githubAccessToken: accessToken,
+      githubUsername: ghUser.login || "",
+      githubAvatar: ghUser.avatar_url || "",
+      githubConnectedAt: new Date()
+    });
+
+    await audit(req, "GITHUB_OAUTH_CONNECTED", ghUser.login || "github");
+    const targetQuery = returnApp ? `?gh_connected=1&app=${encodeURIComponent(returnApp)}` : `?gh_connected=1`;
+    res.redirect(`/${targetQuery}`);
+  })
+);
+
+app.post(
+  "/api/github/disconnect",
+  requireAuth,
+  sameOrigin,
+  asyncHandler(async (req, res) => {
+    await User.findByIdAndUpdate(req.session.user.id, {
+      githubAccessToken: "",
+      githubUsername: "",
+      githubAvatar: ""
+    });
+    await audit(req, "GITHUB_DISCONNECTED", req.session.user.email);
+    res.json({ success: true });
+  })
+);
+
+app.get(
+  "/api/github/repos",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const user = await User.findById(req.session.user.id).select("githubAccessToken githubUsername");
+    if (!user?.githubAccessToken) {
+      return res.status(400).json({ success: false, message: "Click Connect GitHub first." });
+    }
+    const ghRes = await fetch("https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner,collaborator,organization_member", {
+      headers: ghAuthHeaders(user.githubAccessToken),
+      signal: AbortSignal.timeout(20000)
+    });
+    if (!ghRes.ok) {
+      return res.status(ghRes.status).json({ success: false, message: "Could not fetch repositories from GitHub." });
+    }
+    const repos = await ghRes.json();
+    res.json({
+      success: true,
+      username: user.githubUsername || "",
+      repos: Array.isArray(repos)
+        ? repos.map((r) => ({
+            id: r.id,
+            name: r.name,
+            full_name: r.full_name,
+            default_branch: r.default_branch || "main",
+            private: Boolean(r.private),
+            updated_at: r.updated_at
+          }))
+        : []
+    });
+  })
+);
+
+// Upload files to selected GitHub repo (and optionally deploy right away)
+app.post(
+  "/api/apps/:appName/github/upload",
+  requireAuth,
+  sameOrigin,
+  ownedApp,
+  asyncHandler(async (req, res) => {
+    const repo = String(req.body.repo || req.hostedApp.githubRepo || "").trim();
+    const branch = String(req.body.branch || req.hostedApp.githubBranch || "main").trim() || "main";
+    const deployAfter = Boolean(req.body.deployAfter);
+    const files = req.body.files;
+
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+      return res.status(400).json({ success: false, message: "Select a repository first." });
+    }
+
+    const ownerUser = await User.findById(req.hostedApp.owner).select("githubAccessToken");
+    const uploaded = await uploadFilesToGithubRepo({
+      token: ownerUser?.githubAccessToken || "",
+      repoFull: repo,
+      branch,
+      files
+    });
+
+    req.hostedApp.githubRepo = repo;
+    req.hostedApp.githubBranch = branch;
+    await req.hostedApp.save();
+    await audit(req, "UPLOAD_GITHUB_FILES", req.hostedApp.herokuAppName, `${repo}#${branch} (${uploaded.length} files)`);
+
+    let build = null;
+    if (deployAfter) {
+      build = await deployGithubRepoToHeroku(req.hostedApp, ownerUser?.githubAccessToken || "", req.session?.user?.email);
+    }
+
+    res.json({
+      success: true,
+      uploadedCount: uploaded.length,
+      files: uploaded,
+      deployed: Boolean(build),
+      buildId: build?.id || null
     });
   })
 );
@@ -455,6 +780,8 @@ app.get(
       apps: apps.map((a) => ({
         appName: a.herokuAppName,
         assignedEmail: a.owner?.email || a.assignedEmail,
+        githubRepo: a.githubRepo || "",
+        autoDeploy: Boolean(a.autoDeploy),
         createdAt: a.createdAt,
         lastDeployAt: a.lastDeployAt
       }))
@@ -478,18 +805,18 @@ app.delete(
   })
 );
 
-// App details + RAM + GitHub info
 app.get(
   "/api/apps/:appName",
   requireAuth,
   ownedApp,
   asyncHandler(async (req, res) => {
     const appEncoded = encodeURIComponent(req.hostedApp.herokuAppName);
-    const [appRes, formationRes, dynosRes, acmRes] = await Promise.all([
+    const [appRes, formationRes, dynosRes, acmRes, ownerUser] = await Promise.all([
       heroku.get(`/apps/${appEncoded}`),
       heroku.get(`/apps/${appEncoded}/formation`).catch(() => ({ data: [] })),
       heroku.get(`/apps/${appEncoded}/dynos`).catch(() => ({ data: [] })),
-      heroku.get(`/apps/${appEncoded}/acm`).catch(() => ({ data: null }))
+      heroku.get(`/apps/${appEncoded}/acm`).catch(() => ({ data: null })),
+      User.findById(req.hostedApp.owner).select("githubAccessToken githubUsername githubAvatar")
     ]);
 
     const data = appRes.data;
@@ -527,10 +854,12 @@ app.get(
         acmEnabled: Boolean(acmRes.data?.acm),
         acmStatus: acmRes.data?.status || "automatic-herokuapp",
         github: {
+          connected: Boolean(ownerUser?.githubAccessToken),
+          username: ownerUser?.githubUsername || "",
+          avatar: ownerUser?.githubAvatar || "",
           repo: req.hostedApp.githubRepo || "",
           branch: req.hostedApp.githubBranch || "main",
-          connected: Boolean(req.hostedApp.githubRepo),
-          hasToken: Boolean(req.hostedApp.githubToken)
+          autoDeploy: Boolean(req.hostedApp.autoDeploy)
         }
       }
     });
@@ -549,7 +878,53 @@ app.post(
   })
 );
 
-// Heroku DNS / Domains: list DNS targets (CNAME) & add custom domain
+app.post(
+  "/api/apps/:appName/github/select",
+  requireAuth,
+  sameOrigin,
+  ownedApp,
+  asyncHandler(async (req, res) => {
+    const repo = String(req.body.repo || "").trim();
+    const branch = String(req.body.branch || "main").trim() || "main";
+    const autoDeploy = Boolean(req.body.autoDeploy);
+
+    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+      return res.status(400).json({ success: false, message: "Select a repository first." });
+    }
+
+    req.hostedApp.githubRepo = repo;
+    req.hostedApp.githubBranch = branch;
+    req.hostedApp.autoDeploy = autoDeploy;
+    await req.hostedApp.save();
+    await audit(req, "SELECT_GITHUB_REPO", req.hostedApp.herokuAppName, `${repo}#${branch} autoDeploy=${autoDeploy}`);
+
+    res.json({ success: true, github: { repo, branch, autoDeploy } });
+  })
+);
+
+app.post(
+  "/api/apps/:appName/github/deploy",
+  requireAuth,
+  sameOrigin,
+  ownedApp,
+  asyncHandler(async (req, res) => {
+    if (req.body?.repo) req.hostedApp.githubRepo = String(req.body.repo).trim();
+    if (req.body?.branch) req.hostedApp.githubBranch = String(req.body.branch).trim() || "main";
+    if (req.body?.autoDeploy !== undefined) req.hostedApp.autoDeploy = Boolean(req.body.autoDeploy);
+    await req.hostedApp.save();
+
+    const ownerUser = await User.findById(req.hostedApp.owner).select("githubAccessToken");
+    const build = await deployGithubRepoToHeroku(req.hostedApp, ownerUser?.githubAccessToken || "", req.session?.user?.email);
+
+    res.status(202).json({
+      success: true,
+      message: `Deployed ${req.hostedApp.githubRepo} (${req.hostedApp.githubBranch}) to Heroku.`,
+      buildId: build.id,
+      status: build.status
+    });
+  })
+);
+
 app.get(
   "/api/apps/:appName/domains",
   requireAuth,
@@ -586,87 +961,10 @@ app.post(
       sni_endpoint: null
     });
     await audit(req, "ADD_DOMAIN", req.hostedApp.herokuAppName, `${hostname} -> ${data.cname}`);
-    res.status(201).json({
-      success: true,
-      domain: {
-        id: data.id,
-        hostname: data.hostname,
-        cname: data.cname
-      }
-    });
+    res.status(201).json({ success: true, domain: { id: data.id, hostname: data.hostname, cname: data.cname } });
   })
 );
 
-// GitHub Connect & Deploy
-app.post(
-  "/api/apps/:appName/github",
-  requireAuth,
-  sameOrigin,
-  ownedApp,
-  asyncHandler(async (req, res) => {
-    const repo = String(req.body.repo || "").trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\.git$/i, "");
-    const branch = String(req.body.branch || "main").trim() || "main";
-    const token = req.body.token !== undefined ? String(req.body.token).trim() : req.hostedApp.githubToken;
-
-    if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
-      return res.status(400).json({ success: false, message: "Enter GitHub repo as owner/repo (e.g., sasiya/my-bot)." });
-    }
-
-    req.hostedApp.githubRepo = repo;
-    req.hostedApp.githubBranch = branch;
-    if (req.body.token !== undefined) req.hostedApp.githubToken = token;
-    await req.hostedApp.save();
-    await audit(req, "CONNECT_GITHUB", req.hostedApp.herokuAppName, `${repo}#${branch}`);
-
-    res.json({
-      success: true,
-      github: { repo, branch, connected: true, hasToken: Boolean(req.hostedApp.githubToken) }
-    });
-  })
-);
-
-app.post(
-  "/api/apps/:appName/github/deploy",
-  requireAuth,
-  sameOrigin,
-  ownedApp,
-  asyncHandler(async (req, res) => {
-    const repo = req.hostedApp.githubRepo;
-    const branch = req.hostedApp.githubBranch || "main";
-    const token = req.hostedApp.githubToken;
-    if (!repo) {
-      return res.status(400).json({ success: false, message: "Connect a GitHub repository first." });
-    }
-
-    const tarballUrl = `https://codeload.github.com/${repo}/tar.gz/refs/heads/${encodeURIComponent(branch)}`;
-    const headers = token ? { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } : {};
-    const ghRes = await fetch(tarballUrl, { headers, signal: AbortSignal.timeout(60000) });
-    if (!ghRes.ok) {
-      throw new Error(`Failed to fetch GitHub repo (${ghRes.status}). Check repo name, branch, or token.`);
-    }
-
-    const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "sasiya-gh-"));
-    try {
-      const tgzPath = path.join(tempDir, "repo.tgz");
-      const extractDir = path.join(tempDir, "extracted");
-      await fs.mkdir(extractDir);
-      await fs.writeFile(tgzPath, Buffer.from(await ghRes.arrayBuffer()));
-      await tarExtract({ file: tgzPath, cwd: extractDir, strip: 1 });
-
-      const build = await deploySourceDirectoryToHeroku(req.hostedApp.herokuAppName, extractDir, req);
-      res.status(202).json({
-        success: true,
-        message: `GitHub (${repo}@${branch}) build started on Heroku.`,
-        buildId: build.id,
-        status: build.status
-      });
-    } finally {
-      await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
-    }
-  })
-);
-
-// ENV Config Vars
 app.get(
   "/api/apps/:appName/config-vars",
   requireAuth,
@@ -698,7 +996,6 @@ app.patch(
   })
 );
 
-// SSL Endpoints (SNI SSL)
 app.get(
   "/api/apps/:appName/ssl",
   requireAuth,
@@ -740,7 +1037,6 @@ app.post(
   })
 );
 
-// Runtime Logs
 app.get(
   "/api/apps/:appName/logs",
   requireAuth,
@@ -764,64 +1060,6 @@ app.get(
       entries,
       logs: entries.map((e) => `[${e.source}] ${e.timestamp ? e.timestamp + " " : ""}${e.message}`).join("\n")
     });
-  })
-);
-
-// Deploy ZIP
-app.post(
-  "/api/apps/:appName/deploy",
-  requireAuth,
-  sameOrigin,
-  ownedApp,
-  upload.single("file"),
-  asyncHandler(async (req, res) => {
-    let tempDir;
-    try {
-      if (!req.file) return res.status(400).json({ success: false, message: "Choose a ZIP file." });
-      if (!req.file.originalname.toLowerCase().endsWith(".zip")) {
-        return res.status(400).json({ success: false, message: "Only .zip files are accepted." });
-      }
-      const directory = await unzipper.Open.buffer(req.file.buffer);
-      if (directory.files.length > 2000) return res.status(400).json({ success: false, message: "ZIP contains too many files." });
-
-      let totalSize = 0;
-      const resolvedRoot = path.resolve(os.tmpdir());
-      for (const entry of directory.files) {
-        if (entry.type === "SymbolicLink") return res.status(400).json({ success: false, message: "Symlinks not allowed." });
-        const p = entry.path.replace(/\\/g, "/");
-        if (p.startsWith("/") || p.split("/").some((part) => part === "..") || p.includes("\0")) {
-          return res.status(400).json({ success: false, message: "Unsafe ZIP path detected." });
-        }
-        const checkPath = path.resolve(resolvedRoot, p);
-        if (!checkPath.startsWith(resolvedRoot + path.sep) && checkPath !== resolvedRoot) {
-          return res.status(400).json({ success: false, message: "ZIP path traversal blocked." });
-        }
-        totalSize += Number(entry.uncompressedSize || 0);
-        if (totalSize > 200 * 1024 * 1024) return res.status(400).json({ success: false, message: "ZIP too large (200 MB max)." });
-      }
-
-      if (!directory.files.some((f) => f.path === "package.json" && f.type === "File")) {
-        return res.status(400).json({ success: false, message: "ZIP must contain package.json in its root." });
-      }
-
-      tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "sasiya-deploy-"));
-      const extractDir = path.join(tempDir, "source");
-      await fs.mkdir(extractDir);
-      await directory.extract({ path: extractDir, concurrency: 5 });
-
-      const build = await deploySourceDirectoryToHeroku(req.hostedApp.herokuAppName, extractDir, req);
-      res.status(202).json({
-        success: true,
-        message: "Build started on Heroku.",
-        buildId: build.id,
-        status: build.status,
-        outputUrl: build.output_stream_url || null
-      });
-    } catch (error) {
-      sendError(res, error);
-    } finally {
-      if (tempDir) await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
-    }
   })
 );
 
@@ -856,15 +1094,31 @@ app.get(
 );
 
 app.use((error, _req, res, _next) => {
-  if (error instanceof multer.MulterError) {
-    return res.status(400).json({
-      success: false,
-      message: error.code === "LIMIT_FILE_SIZE" ? `ZIP exceeds ${MAX_UPLOAD_MB} MB.` : error.message
-    });
-  }
   console.error(error);
   res.status(500).json({ success: false, message: "Internal server error." });
 });
+
+setInterval(async () => {
+  try {
+    const apps = await HostedApp.find({ autoDeploy: true, githubRepo: { $ne: "" } }).lean();
+    for (const item of apps) {
+      const ownerUser = await User.findById(item.owner).select("githubAccessToken").lean();
+      const token = ownerUser?.githubAccessToken || "";
+      const branch = item.githubBranch || "main";
+      const r = await fetch(
+        `https://api.github.com/repos/${item.githubRepo}/branches/${encodeURIComponent(branch)}`,
+        { headers: ghAuthHeaders(token), signal: AbortSignal.timeout(12000) }
+      );
+      if (!r.ok) continue;
+      const info = await r.json();
+      const headSha = info.commit?.sha || "";
+      if (headSha && headSha !== item.lastCommitSha) {
+        const doc = await HostedApp.findById(item._id);
+        if (doc) await deployGithubRepoToHeroku(doc, token, "auto-deploy");
+      }
+    }
+  } catch (_) {}
+}, 120000);
 
 await mongoose.connect(process.env.MONGODB_URI);
 console.log("MongoDB connected.");
