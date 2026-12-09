@@ -72,6 +72,25 @@ const heroku = axios.create({
   }
 });
 
+const DYNO_RAM_MAP = {
+  free: "512 MB",
+  eco: "512 MB",
+  hobby: "512 MB",
+  basic: "512 MB",
+  "standard-1x": "512 MB",
+  "standard-2x": "1024 MB (1 GB)",
+  "performance-m": "2560 MB (2.5 GB)",
+  "performance-l": "14336 MB (14 GB)",
+  "private-s": "1024 MB (1 GB)",
+  "private-m": "2560 MB (2.5 GB)",
+  "private-l": "14336 MB (14 GB)"
+};
+
+function getDynoRam(size) {
+  const key = String(size || "").toLowerCase();
+  return DYNO_RAM_MAP[key] || "512 MB";
+}
+
 const asyncHandler = (fn) => (req, res, next) =>
   Promise.resolve(fn(req, res, next)).catch(next);
 
@@ -220,7 +239,6 @@ app.get("/", (_req, res) => res.sendFile(path.join(ROOT, "index.html")));
 app.get("/favicon.ico", (_req, res) => res.status(204).end());
 app.get("/api/health", (_req, res) => res.json({ success: true, service: "SASIYA HOST V2" }));
 
-// Open login: accepts any valid email and non-empty password, creating/updating account automatically.
 app.post(
   "/api/login",
   loginLimiter,
@@ -246,12 +264,8 @@ app.post(
         active: true
       });
     } else {
-      if (user.role === "user") {
-        user.role = "customer";
-      }
-      if (targetRole === "admin") {
-        user.role = "admin";
-      }
+      if (user.role === "user") user.role = "customer";
+      if (targetRole === "admin") user.role = "admin";
       user.passwordHash = passwordHash;
       user.active = true;
       await user.save();
@@ -362,7 +376,7 @@ app.post(
   })
 );
 
-// Admin: create customer accounts.
+// Admin routes
 app.post(
   "/api/admin/users",
   requireAuth,
@@ -451,7 +465,6 @@ app.patch(
   })
 );
 
-// Admin: create a real Heroku app and assign it to a customer by email.
 app.post(
   "/api/admin/apps",
   requireAuth,
@@ -528,13 +541,37 @@ app.delete(
   })
 );
 
-// Customer and admin: app information, always checked against assignment.
+// App Details + Dyno RAM & Formation info
 app.get(
   "/api/apps/:appName",
   requireAuth,
   ownedApp,
   asyncHandler(async (req, res) => {
-    const { data } = await heroku.get(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}`);
+    const appEncoded = encodeURIComponent(req.hostedApp.herokuAppName);
+    const [appRes, formationRes, dynosRes] = await Promise.all([
+      heroku.get(`/apps/${appEncoded}`),
+      heroku.get(`/apps/${appEncoded}/formation`).catch(() => ({ data: [] })),
+      heroku.get(`/apps/${appEncoded}/dynos`).catch(() => ({ data: [] }))
+    ]);
+
+    const data = appRes.data;
+    const formations = Array.isArray(formationRes.data) ? formationRes.data : [];
+    const dynos = Array.isArray(dynosRes.data) ? dynosRes.data : [];
+
+    const processes = formations.map((f) => {
+      const activeDyno = dynos.find((d) => d.type === f.type);
+      return {
+        type: f.type,
+        quantity: f.quantity,
+        size: f.size,
+        ram: getDynoRam(f.size),
+        command: f.command,
+        state: activeDyno?.state || (f.quantity > 0 ? "starting" : "off"),
+        updatedAt: activeDyno?.updated_at || f.updated_at
+      };
+    });
+
+    const primarySize = formations[0]?.size || dynos[0]?.size || "eco";
     res.json({
       success: true,
       app: {
@@ -542,13 +579,33 @@ app.get(
         state: data.state,
         webUrl: data.web_url,
         region: data.region?.name || data.region,
-        createdAt: data.created_at
+        stack: data.stack?.name || data.build_stack?.name || "heroku-22",
+        createdAt: data.created_at,
+        updatedAt: data.updated_at,
+        lastDeployAt: req.hostedApp.lastDeployAt,
+        dynoSize: primarySize,
+        ram: getDynoRam(primarySize),
+        dynoCount: dynos.length,
+        processes
       }
     });
   })
 );
 
-// Heroku Config Vars (Environment Variables) read & update
+// Restart all dynos of an app
+app.post(
+  "/api/apps/:appName/restart",
+  requireAuth,
+  sameOrigin,
+  ownedApp,
+  asyncHandler(async (req, res) => {
+    await heroku.delete(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/dynos`);
+    await audit(req, "RESTART_DYNOS", req.hostedApp.herokuAppName);
+    res.json({ success: true, message: "All dynos restarted." });
+  })
+);
+
+// Heroku Config Vars (ENV) read & update
 app.get(
   "/api/apps/:appName/config-vars",
   requireAuth,
@@ -642,13 +699,13 @@ app.post(
   })
 );
 
-// Runtime logs: request a finite log session, then return structured + formatted logs.
+// Runtime logs
 app.get(
   "/api/apps/:appName/logs",
   requireAuth,
   ownedApp,
   asyncHandler(async (req, res) => {
-    const lines = Math.min(Math.max(Number(req.query.lines || 100), 10), 200);
+    const lines = Math.min(Math.max(Number(req.query.lines || 120), 10), 200);
     const { data } = await heroku.post(
       `/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/log-sessions`,
       { lines, tail: false }
@@ -669,7 +726,7 @@ app.get(
   })
 );
 
-// Deploy ZIP using Heroku Sources + Build API.
+// Deploy ZIP
 app.post(
   "/api/apps/:appName/deploy",
   requireAuth,
@@ -767,7 +824,6 @@ app.post(
   })
 );
 
-// Build output can be checked from the returned Heroku build ID.
 app.get(
   "/api/apps/:appName/builds/:buildId",
   requireAuth,
