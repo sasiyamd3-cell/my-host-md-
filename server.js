@@ -29,7 +29,7 @@ if (!process.env.MONGODB_URI || !process.env.HEROKU_API_KEY || SESSION_SECRET.le
 app.set("trust proxy", 1);
 app.disable("x-powered-by");
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(express.json({ limit: "100kb" }));
+app.use(express.json({ limit: "512kb" }));
 app.use(express.urlencoded({ extended: false }));
 
 const UserSchema = new mongoose.Schema({
@@ -100,6 +100,32 @@ function validAppName(name) {
     name.length <= 30 &&
     /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name)
   );
+}
+
+function formatLogLines(rawText) {
+  return String(rawText || "")
+    .split(/\r?\n/)
+    .map((line) => line.trimEnd())
+    .filter(Boolean)
+    .map((line, index) => {
+      const match = line.match(/^(\S+)\s+([^\s]+)\s+-\s+(.*)$/);
+      if (match) {
+        return {
+          id: index + 1,
+          timestamp: match[1],
+          source: match[2],
+          message: match[3],
+          raw: line
+        };
+      }
+      return {
+        id: index + 1,
+        timestamp: "",
+        source: "app",
+        message: line,
+        raw: line
+      };
+    });
 }
 
 async function audit(req, action, target = "", detail = "") {
@@ -264,13 +290,74 @@ app.get(
     const apps = await HostedApp.find({ owner: user._id }).sort({ createdAt: -1 });
     res.json({
       success: true,
-      user: { id: String(user._id), email: user.email, role: user.role, appLimit: user.appLimit },
+      user: {
+        id: String(user._id),
+        email: user.email,
+        role: user.role,
+        appLimit: user.appLimit,
+        usedApps: apps.length,
+        remainingSlots: Math.max(0, user.appLimit - apps.length)
+      },
       apps: apps.map((a) => ({
         appName: a.herokuAppName,
         assignedEmail: a.assignedEmail,
         createdAt: a.createdAt,
         lastDeployAt: a.lastDeployAt
       }))
+    });
+  })
+);
+
+// Customer (and Admin): create a real Heroku app with a custom name within assigned appLimit.
+app.post(
+  "/api/apps",
+  requireAuth,
+  sameOrigin,
+  asyncHandler(async (req, res) => {
+    const name = String(req.body.name || "").trim().toLowerCase();
+    const region = req.body.region === "eu" ? "eu" : "us";
+    if (!validAppName(name)) {
+      return res.status(400).json({
+        success: false,
+        message: "App name must be 3–30 lowercase letters, numbers, or dashes."
+      });
+    }
+
+    const user = await User.findById(req.session.user.id);
+    if (!user || !user.active) {
+      return res.status(401).json({ success: false, message: "Account disabled." });
+    }
+
+    const currentCount = await HostedApp.countDocuments({ owner: user._id });
+    if (user.role !== "admin" && currentCount >= user.appLimit) {
+      return res.status(409).json({
+        success: false,
+        message: `App limit reached (${currentCount}/${user.appLimit}). Ask admin to increase your limit.`
+      });
+    }
+
+    if (await HostedApp.exists({ herokuAppName: name })) {
+      return res.status(409).json({ success: false, message: "This app name is already registered." });
+    }
+
+    const { data } = await heroku.post("/apps", { name, region });
+    const record = await HostedApp.create({
+      herokuAppId: data.id,
+      herokuAppName: data.name,
+      owner: user._id,
+      assignedEmail: user.email
+    });
+
+    await audit(req, "USER_CREATE_APP", data.name, `limit=${currentCount + 1}/${user.appLimit}`);
+    res.status(201).json({
+      success: true,
+      app: {
+        appName: record.herokuAppName,
+        assignedEmail: user.email,
+        webUrl: data.web_url,
+        region: data.region?.name || region,
+        createdAt: record.createdAt
+      }
     });
   })
 );
@@ -489,31 +576,96 @@ app.patch(
         clean[key] = v === null ? null : String(v);
       }
     }
-    const { data } = await heroku.patch(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/config-vars`, clean);
+    const { data } = await heroku.patch(
+      `/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/config-vars`,
+      clean
+    );
     await audit(req, "UPDATE_CONFIG_VARS", req.hostedApp.herokuAppName, Object.keys(clean).join(","));
     res.json({ success: true, configVars: data || {} });
   })
 );
 
-// Runtime logs: request a finite log session, then fetch the returned stream URL.
+// SSL Endpoints (Heroku SNI SSL): list & add certificate + private key
+app.get(
+  "/api/apps/:appName/ssl",
+  requireAuth,
+  ownedApp,
+  asyncHandler(async (req, res) => {
+    const { data } = await heroku.get(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/sni-endpoints`);
+    res.json({
+      success: true,
+      endpoints: Array.isArray(data)
+        ? data.map((ep) => ({
+            id: ep.id,
+            name: ep.name,
+            cname: ep.cname,
+            domains: ep.domains || [],
+            expiresAt: ep.ssl_cert?.expires_at || null
+          }))
+        : []
+    });
+  })
+);
+
+app.post(
+  "/api/apps/:appName/ssl",
+  requireAuth,
+  sameOrigin,
+  ownedApp,
+  asyncHandler(async (req, res) => {
+    const certificateChain = String(req.body.certificateChain || "").trim();
+    const privateKey = String(req.body.privateKey || "").trim();
+    if (!certificateChain || !privateKey) {
+      return res.status(400).json({
+        success: false,
+        message: "Both certificateChain and privateKey are required to add SSL."
+      });
+    }
+    const { data } = await heroku.post(
+      `/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/sni-endpoints`,
+      {
+        certificate_chain: certificateChain,
+        private_key: privateKey
+      }
+    );
+    await audit(req, "ADD_SSL_CERT", req.hostedApp.herokuAppName, data.cname || data.id);
+    res.status(201).json({
+      success: true,
+      endpoint: {
+        id: data.id,
+        name: data.name,
+        cname: data.cname,
+        domains: data.domains || [],
+        expiresAt: data.ssl_cert?.expires_at || null
+      }
+    });
+  })
+);
+
+// Runtime logs: request a finite log session, then return structured + formatted logs.
 app.get(
   "/api/apps/:appName/logs",
   requireAuth,
   ownedApp,
   asyncHandler(async (req, res) => {
     const lines = Math.min(Math.max(Number(req.query.lines || 100), 10), 200);
-    const { data } = await heroku.post(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/log-sessions`, {
-      lines,
-      tail: false
-    });
+    const { data } = await heroku.post(
+      `/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/log-sessions`,
+      { lines, tail: false }
+    );
     const logUrl = new URL(data.logplex_url);
     if (logUrl.protocol !== "https:" || !logUrl.hostname.endsWith("heroku.com")) {
       return res.status(502).json({ success: false, message: "Unexpected Heroku log URL." });
     }
     const response = await fetch(logUrl, { signal: AbortSignal.timeout(20000) });
     if (!response.ok) throw new Error(`Log stream returned ${response.status}`);
-    const logs = await response.text();
-    res.json({ success: true, logs: logs.slice(-100000) });
+    const rawText = (await response.text()).slice(-100000);
+    const entries = formatLogLines(rawText);
+    res.json({
+      success: true,
+      entries,
+      logs: entries.map((e) => `[${e.source}] ${e.timestamp ? e.timestamp + " " : ""}${e.message}`).join("\n")
+    });
   })
 );
 
