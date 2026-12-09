@@ -116,6 +116,7 @@ input,select,textarea{
   border-radius:var(--radius-sm);color:#fff;padding:0 13px;outline:none;transition:.18s;
 }
 input,select{height:44px}
+input[type="file"]{height:auto;padding:10px 12px;font-size:12px}
 textarea{padding:11px 13px;min-height:100px;resize:vertical;font-family:ui-monospace,'SF Mono',monospace;font-size:12px}
 input:hover,select:hover,textarea:hover{border-color:#ffffff22}
 input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
@@ -171,14 +172,34 @@ input::placeholder,textarea::placeholder{color:var(--muted-2)}
 .tab-btn:hover{color:#fff;background:#ffffff0c}
 .tab-btn.active{color:#fff;background:linear-gradient(100deg,#7c5cff30,#a98aff18);border-color:#a98aff50}
 
+.gh-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px 16px;border-radius:var(--radius-sm);
+  background:#0b0b15;border:1px solid var(--line-2);margin-bottom:16px;
+}
+.repo-list{
+  max-height:220px;overflow-y:auto;border:1px solid var(--line);
+  border-radius:var(--radius-sm);background:#0b0b15;margin-bottom:14px;
+}
+.repo-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;transition:.15s;
+}
+.repo-item:last-child{border-bottom:0}
+.repo-item:hover{background:#ffffff08}
+.repo-item.selected{background:#7c5cff22;border-left:3px solid var(--purple)}
+
+.upload-box{
+  padding:16px;border-radius:var(--radius-sm);
+  background:#0b0b15;border:1px solid var(--line-2);margin:16px 0;
+}
+.file-preview{
+  font-size:11px;color:var(--text-2);margin-top:8px;
+  max-height:110px;overflow-y:auto;font-family:ui-monospace,'SF Mono',monospace;
+}
+
 .env-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
 .env-row input{height:38px;font-size:12px;font-family:ui-monospace,'SF Mono',monospace}
-
-.dropzone{
-  border:2px dashed #a98aff40;border-radius:var(--radius);padding:24px;text-align:center;
-  background:#7c5cff08;transition:.2s;cursor:pointer;
-}
-.dropzone:hover{border-color:var(--purple);background:#7c5cff14}
 
 .table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;min-width:560px}
@@ -333,7 +354,7 @@ pre{
       <div class="page-head">
         <p class="eyebrow">CONTROL CENTER</p>
         <h1 id="welcomeTitle">Dashboard</h1>
-        <p>Create apps, open an app panel to check RAM, connect GitHub, upload ZIPs, view Heroku DNS, SSL, ENV & Logs.</p>
+        <p>Create apps, connect GitHub, upload files to GitHub & host on Heroku, check RAM, DNS, SSL & ENV.</p>
       </div>
 
       <div id="adminDashboard" class="hidden">
@@ -376,7 +397,7 @@ pre{
               <span id="quota" class="pill purple"></span>
             </div>
             <p style="font-size:12px;color:var(--muted)">
-              Create apps with your own custom name up to your assigned app limit. Open an app to connect GitHub, deploy ZIPs, check RAM, get Heroku DNS/CNAME, configure SSL & ENV.
+              Create apps up to your limit, open an app, click <strong>Connect GitHub</strong>, pick a repo, upload your project files (<code>package.json</code>, <code>index.js</code>, etc.) to GitHub, and host on Heroku.
             </p>
           </div>
 
@@ -433,7 +454,7 @@ pre{
           <div class="s-sub" id="detailSslSub">*.herokuapp.com TLS</div>
         </div>
         <div class="stat-box">
-          <div class="s-label">GitHub Link</div>
+          <div class="s-label">GitHub Repo</div>
           <div class="s-val" style="font-size:14px" id="detailGhStatus">Not connected</div>
           <div class="s-sub" id="detailLastDeploy">Last Deploy: —</div>
         </div>
@@ -451,50 +472,82 @@ pre{
 
       <div class="panel">
         <div class="tabs" id="detailTabs">
-          <button class="tab-btn active" data-tab="github">🐙 GitHub Connect</button>
-          <button class="tab-btn" data-tab="deploy">📦 Deploy ZIP</button>
+          <button class="tab-btn active" data-tab="github">🐙 GitHub & File Host</button>
           <button class="tab-btn" data-tab="dns">🌐 Heroku DNS</button>
           <button class="tab-btn" data-tab="env">⚙️ ENV Variables</button>
           <button class="tab-btn" data-tab="ssl">🔒 SSL</button>
           <button class="tab-btn" data-tab="logs">📜 Live Logs</button>
         </div>
 
-        <!-- TAB: GITHUB -->
+        <!-- TAB: GITHUB CONNECT + REPO + FILE UPLOAD + HOST -->
         <div id="tab-github" class="tab-pane">
-          <form id="githubConnectForm">
+          <div class="gh-banner">
+            <div>
+              <div style="font-size:13px;font-weight:700" id="ghAccountTitle">GitHub Account: Not Connected</div>
+              <div style="font-size:12px;color:var(--muted)" id="ghAccountSub">Click "Connect GitHub" to link your GitHub account to your panel.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn btn-primary btn-sm" id="connectGithubBtn">🐙 Connect GitHub</button>
+              <button type="button" class="btn btn-danger btn-sm hidden" id="disconnectGithubBtn">Disconnect</button>
+            </div>
+          </div>
+
+          <div id="ghRepoSection" class="hidden">
+            <div class="field">
+              <label>Your GitHub Repositories (Click one to select)</label>
+              <div class="repo-list" id="ghRepoList">
+                <div style="padding:14px;font-size:12px;color:var(--muted)">Loading your repositories…</div>
+              </div>
+            </div>
+
             <div class="grid-2">
               <div class="field">
-                <label>GitHub Repository (owner/repo)</label>
-                <input id="ghRepo" placeholder="sasiya/my-bot" required>
-                <div class="hint">Example: <code>sasiya/miyora-bot</code> or full GitHub URL</div>
+                <label>Selected Repository</label>
+                <input id="ghSelectedRepo" placeholder="Select a repo above" readonly required>
               </div>
               <div class="field">
                 <label>Branch</label>
-                <input id="ghBranch" value="main" placeholder="main" required>
+                <input id="ghBranchInput" value="main" placeholder="main" required>
               </div>
             </div>
-            <div class="field">
-              <label>GitHub Personal Access Token (Optional for public repos)</label>
-              <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxx (leave empty for public repo)">
-            </div>
-            <div style="display:flex;gap:10px;flex-wrap:wrap">
-              <button type="submit" class="btn btn-secondary">Save GitHub Connection</button>
-              <button type="button" class="btn btn-primary" id="deployGithubBtn">🚀 Deploy from GitHub Now</button>
-            </div>
-          </form>
-          <p id="ghDeployStatus" style="font-size:12px;color:var(--purple);margin-top:12px"></p>
-        </div>
 
-        <!-- TAB: DEPLOY ZIP -->
-        <div id="tab-deploy" class="tab-pane hidden">
-          <div class="dropzone" id="zipDropzone">
-            <h3 style="margin-bottom:6px">Upload Node.js Project (.zip)</h3>
-            <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Must include <code>package.json</code> with a <code>start</code> script at the ZIP root.</p>
-            <input type="file" accept=".zip" id="detailZipInput" class="hidden">
-            <button type="button" class="btn btn-primary" id="chooseZipBtn">Select ZIP File</button>
+            <div class="field">
+              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px">
+                <input type="checkbox" id="ghAutoDeployCheck" style="width:16px;height:16px">
+                Enable Auto Deploy (automatically deploy when new commits are pushed)
+              </label>
+            </div>
+
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="button" class="btn btn-secondary" id="saveGhSelectionBtn">Save Selection</button>
+              <button type="button" class="btn btn-primary" id="deployGithubBtn">🚀 Host / Deploy Repo</button>
+            </div>
+
+            <!-- UPLOAD FILES TO GITHUB & HOST -->
+            <div class="upload-box">
+              <div style="font-size:13px;font-weight:700;margin-bottom:6px">📁 Upload Files to GitHub & Host</div>
+              <div style="font-size:12px;color:var(--muted);margin-bottom:12px">
+                Select your project files or folder (must include <code>package.json</code> with a <code>start</code> script). Files will be pushed to your selected GitHub repo.
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+                <div style="flex:1;min-width:200px">
+                  <label style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-2);margin-bottom:6px;font-weight:700">Select Files</label>
+                  <input type="file" id="ghFilesInput" multiple>
+                </div>
+                <div style="flex:1;min-width:200px">
+                  <label style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-2);margin-bottom:6px;font-weight:700">Or Select Folder</label>
+                  <input type="file" id="ghFolderInput" webkitdirectory directory multiple>
+                </div>
+              </div>
+              <div class="file-preview" id="ghSelectedFilesPreview">No files selected yet.</div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+                <button type="button" class="btn btn-secondary btn-sm" id="uploadOnlyBtn">⬆ Upload to GitHub</button>
+                <button type="button" class="btn btn-primary btn-sm" id="uploadAndHostBtn">⬆ Upload & Host on Heroku</button>
+              </div>
+            </div>
+
+            <p id="ghDeployStatus" style="font-size:12px;color:var(--purple);margin-top:10px"></p>
           </div>
-          <p id="detailDeployStatus" style="font-size:12px;color:var(--purple);margin-top:12px"></p>
-          <pre id="detailBuildOutput" class="hidden" style="margin-top:12px"></pre>
         </div>
 
         <!-- TAB: HEROKU DNS -->
@@ -605,13 +658,14 @@ let currentUser = null;
 let selectedApp = null;
 let logPollTimer = null;
 let removedEnvKeys = [];
+let pickedFiles = [];
 
 async function api(url, options = {}) {
   const r = await fetch(url, {
     credentials: 'same-origin',
     ...options,
     headers: {
-      ...(options.body instanceof FormData ? {} : options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
       ...options.headers
     }
   });
@@ -645,7 +699,7 @@ function emptyState(title, text) {
 function appCard(app, isAdmin) {
   const name = typeof app === 'string' ? app : app.appName;
   const owner = typeof app === 'object' && app.assignedEmail ? app.assignedEmail : '';
-  const gh = typeof app === 'object' && app.githubRepo ? ` • GitHub: ${app.githubRepo}` : '';
+  const gh = typeof app === 'object' && app.githubRepo ? ` • Repo: ${app.githubRepo}` : '';
   const safe = esc(name);
   return `<article class="app-card" onclick="openAppDetail('${safe}')">
     <div class="app-head">
@@ -686,8 +740,24 @@ function showLogin() { $('loginView').classList.remove('hidden'); $('appView').c
 function showApp() { $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); }
 
 async function start() {
-  try { const d = await api('/api/me'); currentUser = d.user; render(d); }
-  catch { showLogin(); }
+  try {
+    const d = await api('/api/me');
+    currentUser = d.user;
+    render(d);
+
+    const url = new URL(location.href);
+    if (url.searchParams.get('gh_connected') === '1') {
+      toast('GitHub connected to your panel!');
+      const targetApp = url.searchParams.get('app') || (d.apps[0]?.appName || '');
+      history.replaceState({}, '', '/');
+      if (targetApp) await openAppDetail(targetApp);
+    } else if (url.searchParams.get('gh_error')) {
+      toast('GitHub connection failed. Try again.', 'error');
+      history.replaceState({}, '', '/');
+    }
+  } catch {
+    showLogin();
+  }
 }
 
 $('loginForm').addEventListener('submit', async e => {
@@ -711,12 +781,12 @@ $('logoutBtn').onclick = async () => {
 /* ---------- OPEN APP DETAIL ---------- */
 window.openAppDetail = async (appName) => {
   selectedApp = appName;
+  pickedFiles = [];
+  $('ghSelectedFilesPreview').textContent = 'No files selected yet.';
   $('detailAppTitle').textContent = appName;
   $('detailAppUrl').textContent = 'Loading…';
   $('detailAppUrl').href = '#';
-  $('detailDeployStatus').textContent = '';
   $('ghDeployStatus').textContent = '';
-  $('detailBuildOutput').classList.add('hidden');
   switchView('appdetail');
   switchDetailTab('github');
   await loadAppDetailInfo();
@@ -735,11 +805,27 @@ async function loadAppDetailInfo() {
     $('detailDynoCount').textContent = `Active Dynos: ${a.dynoCount ?? 0}`;
     $('detailSslMode').textContent = a.acmEnabled ? 'ACM Auto SSL' : 'HTTPS + SNI';
     $('detailSslSub').textContent = a.acmEnabled ? `Status: ${a.acmStatus}` : `DNS: ${a.defaultDns}`;
-    $('detailGhStatus').textContent = a.github?.connected ? a.github.repo : 'Not connected';
-    $('detailLastDeploy').textContent = a.lastDeployAt ? new Date(a.lastDeployAt).toLocaleString() : 'Not deployed yet';
+    $('detailGhStatus').textContent = a.github?.repo || (a.github?.connected ? 'Connected' : 'Not connected');
+    $('detailLastDeploy').textContent = a.lastDeployAt ? `Last Deploy: ${new Date(a.lastDeployAt).toLocaleString()}` : 'Last Deploy: Never';
 
-    $('ghRepo').value = a.github?.repo || '';
-    $('ghBranch').value = a.github?.branch || 'main';
+    const ghConnected = Boolean(a.github?.connected);
+    $('ghAccountTitle').textContent = ghConnected
+      ? `GitHub Account: @${a.github.username || 'Connected'}`
+      : 'GitHub Account: Not Connected';
+    $('ghAccountSub').textContent = ghConnected
+      ? 'GitHub is linked to your panel. Select a repo, upload files, and host on Heroku.'
+      : 'Click "Connect GitHub" to link your GitHub account to your panel.';
+    $('connectGithubBtn').textContent = ghConnected ? '↻ Reconnect GitHub' : '🐙 Connect GitHub';
+    $('disconnectGithubBtn').classList.toggle('hidden', !ghConnected);
+    $('ghRepoSection').classList.toggle('hidden', !ghConnected);
+
+    $('ghSelectedRepo').value = a.github?.repo || '';
+    $('ghBranchInput').value = a.github?.branch || 'main';
+    $('ghAutoDeployCheck').checked = Boolean(a.github?.autoDeploy);
+
+    if (ghConnected) {
+      await loadConnectedGithubRepos(a.github?.repo || '');
+    }
 
     $('detailProcesses').innerHTML = a.processes?.length
       ? a.processes.map(p => `
@@ -751,7 +837,7 @@ async function loadAppDetailInfo() {
           <td><span class="pill ${p.state === 'up' ? 'green' : 'amber'}">${esc(p.state)}</span></td>
           <td><code>${esc(p.command)}</code></td>
         </tr>`).join('')
-      : `<tr><td colspan="6">No dynos running yet. Deploy via GitHub or ZIP to start.</td></tr>`;
+      : `<tr><td colspan="6">No dynos running yet. Connect GitHub, select a repo, upload files & host.</td></tr>`;
   } catch (x) {
     toast(x.message, 'error');
   }
@@ -784,52 +870,186 @@ $('detailTabs').addEventListener('click', e => {
   if (btn) switchDetailTab(btn.dataset.tab);
 });
 
-/* ---------- GITHUB CONNECT & DEPLOY ---------- */
-$('githubConnectForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  if (!selectedApp) return;
+/* ---------- GITHUB CONNECT + REPO + FILE UPLOAD + HOST ---------- */
+$('connectGithubBtn').onclick = () => {
+  const q = selectedApp ? `?app=${encodeURIComponent(selectedApp)}` : '';
+  location.href = `/api/github/connect${q}`;
+};
+
+$('disconnectGithubBtn').onclick = async () => {
   try {
-    await api(`/api/apps/${encodeURIComponent(selectedApp)}/github`, {
-      method: 'POST',
-      body: JSON.stringify({
-        repo: $('ghRepo').value,
-        branch: $('ghBranch').value,
-        token: $('ghToken').value
-      })
-    });
-    toast('GitHub repository connected!');
+    await api('/api/github/disconnect', { method: 'POST' });
+    toast('GitHub disconnected');
     await loadAppDetailInfo();
   } catch (x) { toast(x.message, 'error'); }
+};
+
+async function loadConnectedGithubRepos(activeRepo = '') {
+  $('ghRepoList').innerHTML = '<div style="padding:14px;font-size:12px;color:var(--muted)">Loading your GitHub repositories…</div>';
+  try {
+    const d = await api('/api/github/repos');
+    if (!d.repos.length) {
+      $('ghRepoList').innerHTML = '<div style="padding:14px;font-size:12px;color:var(--muted)">No repositories found in this GitHub account.</div>';
+      return;
+    }
+    const chosen = activeRepo || $('ghSelectedRepo').value;
+    $('ghRepoList').innerHTML = d.repos.map(r => {
+      const isSel = r.full_name === chosen;
+      return `<div class="repo-item ${isSel ? 'selected' : ''}" data-repo="${esc(r.full_name)}" data-branch="${esc(r.default_branch)}">
+        <div>
+          <strong style="font-size:13px">${esc(r.full_name)}</strong>
+          <div style="font-size:11px;color:var(--muted)">${r.private ? 'Private' : 'Public'} • branch: <code>${esc(r.default_branch)}</code></div>
+        </div>
+        <span class="pill ${isSel ? 'purple' : ''}">${isSel ? 'SELECTED' : 'SELECT'}</span>
+      </div>`;
+    }).join('');
+  } catch (x) {
+    $('ghRepoList').innerHTML = `<div style="padding:14px;font-size:12px;color:var(--red)">${esc(x.message)}</div>`;
+  }
+}
+
+$('ghRepoList').addEventListener('click', e => {
+  const item = e.target.closest('.repo-item');
+  if (!item) return;
+  $$('.repo-item', $('ghRepoList')).forEach(el => {
+    el.classList.remove('selected');
+    el.querySelector('.pill').textContent = 'SELECT';
+    el.querySelector('.pill').classList.remove('purple');
+  });
+  item.classList.add('selected');
+  item.querySelector('.pill').textContent = 'SELECTED';
+  item.querySelector('.pill').classList.add('purple');
+
+  $('ghSelectedRepo').value = item.dataset.repo;
+  if (item.dataset.branch) $('ghBranchInput').value = item.dataset.branch;
+  $('ghDeployStatus').textContent = `Selected ${item.dataset.repo}. Upload files or click Host / Deploy Repo.`;
 });
 
-$('deployGithubBtn').onclick = async () => {
+function handleFilePick(fileList) {
+  const list = [...(fileList || [])].filter(f => {
+    const p = (f.webkitRelativePath || f.name || '').replace(/\\/g, '/');
+    return p && !p.includes('node_modules/') && !p.includes('.git/');
+  });
+  pickedFiles = list.map(f => {
+    let rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/').replace(/^\/+/, '');
+    if (f.webkitRelativePath && rel.includes('/')) {
+      rel = rel.split('/').slice(1).join('/');
+    }
+    return { file: f, path: rel || f.name };
+  }).filter(x => x.path);
+
+  if (!pickedFiles.length) {
+    $('ghSelectedFilesPreview').textContent = 'No files selected yet.';
+    return;
+  }
+  $('ghSelectedFilesPreview').innerHTML = pickedFiles
+    .map(x => `<div>• ${esc(x.path)} (${Math.max(1, Math.round(x.file.size / 1024))} KB)</div>`)
+    .join('');
+}
+
+$('ghFilesInput').addEventListener('change', e => handleFilePick(e.target.files));
+$('ghFolderInput').addEventListener('change', e => handleFilePick(e.target.files));
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || '');
+      const idx = result.indexOf(',');
+      resolve(idx >= 0 ? result.slice(idx + 1) : result);
+    };
+    reader.onerror = () => reject(reader.error || new Error('Failed to read file'));
+    reader.readAsDataURL(file);
+  });
+}
+
+async function runUploadFiles(deployAfter) {
   if (!selectedApp) return;
-  $('ghDeployStatus').textContent = 'Downloading GitHub source & starting Heroku build…';
+  const repo = $('ghSelectedRepo').value.trim();
+  const branch = $('ghBranchInput').value.trim() || 'main';
+  if (!repo) return toast('Select a GitHub repository first.', 'error');
+  if (!pickedFiles.length) return toast('Choose files or a folder to upload first.', 'error');
+
+  const btn = deployAfter ? $('uploadAndHostBtn') : $('uploadOnlyBtn');
+  btn.disabled = true;
+  const origText = btn.textContent;
+  btn.textContent = deployAfter ? 'Uploading & Hosting…' : 'Uploading…';
+  $('ghDeployStatus').textContent = `Encoding ${pickedFiles.length} file(s) and pushing to ${repo} (${branch})…`;
+
   try {
-    const d = await api(`/api/apps/${encodeURIComponent(selectedApp)}/github/deploy`, { method: 'POST' });
-    $('ghDeployStatus').textContent = `${d.message} (Build: ${d.buildId}, Status: ${d.status})`;
-    toast('GitHub build started!');
+    const encodedFiles = [];
+    for (const item of pickedFiles) {
+      encodedFiles.push({
+        path: item.path,
+        contentBase64: await fileToBase64(item.file)
+      });
+    }
+
+    const res = await api(`/api/apps/${encodeURIComponent(selectedApp)}/github/upload`, {
+      method: 'POST',
+      body: JSON.stringify({
+        repo,
+        branch,
+        deployAfter,
+        files: encodedFiles
+      })
+    });
+
+    $('ghDeployStatus').textContent = deployAfter
+      ? `Uploaded ${res.uploadedCount} file(s) to ${repo} and started Heroku build (${res.buildId})!`
+      : `Uploaded ${res.uploadedCount} file(s) to ${repo} (${branch}). Click "Host / Deploy Repo" to build on Heroku.`;
+    toast(deployAfter ? 'Uploaded & hosted on Heroku!' : `Uploaded ${res.uploadedCount} file(s) to GitHub!`);
+    await loadAppDetailInfo();
   } catch (x) {
     $('ghDeployStatus').textContent = x.message;
     toast(x.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = origText;
   }
+}
+
+$('uploadOnlyBtn').onclick = () => runUploadFiles(false);
+$('uploadAndHostBtn').onclick = () => runUploadFiles(true);
+
+$('saveGhSelectionBtn').onclick = async () => {
+  if (!selectedApp) return;
+  try {
+    await api(`/api/apps/${encodeURIComponent(selectedApp)}/github/select`, {
+      method: 'POST',
+      body: JSON.stringify({
+        repo: $('ghSelectedRepo').value,
+        branch: $('ghBranchInput').value,
+        autoDeploy: $('ghAutoDeployCheck').checked
+      })
+    });
+    toast('Repository & Auto Deploy setting saved!');
+    await loadAppDetailInfo();
+  } catch (x) { toast(x.message, 'error'); }
 };
 
-/* ---------- DEPLOY ZIP ---------- */
-$('chooseZipBtn').onclick = () => { $('detailZipInput').value = ''; $('detailZipInput').click(); };
-$('detailZipInput').onchange = async () => {
-  const file = $('detailZipInput').files?.[0];
-  if (!file || !selectedApp) return;
-  const fd = new FormData();
-  fd.append('file', file);
-  $('detailDeployStatus').textContent = `Uploading ${file.name} and starting Heroku build…`;
+$('deployGithubBtn').onclick = async () => {
+  if (!selectedApp) return;
+  const btn = $('deployGithubBtn');
+  btn.disabled = true; btn.textContent = 'Hosting…';
+  $('ghDeployStatus').textContent = 'Fetching repository & starting Heroku build…';
   try {
-    const d = await api(`/api/apps/${encodeURIComponent(selectedApp)}/deploy`, { method: 'POST', body: fd });
-    $('detailDeployStatus').textContent = `Build started (${d.buildId}) — Status: ${d.status}`;
-    toast('ZIP build started!');
+    const d = await api(`/api/apps/${encodeURIComponent(selectedApp)}/github/deploy`, {
+      method: 'POST',
+      body: JSON.stringify({
+        repo: $('ghSelectedRepo').value,
+        branch: $('ghBranchInput').value,
+        autoDeploy: $('ghAutoDeployCheck').checked
+      })
+    });
+    $('ghDeployStatus').textContent = `${d.message} (Build: ${d.buildId}, Status: ${d.status})`;
+    toast('Hosted / deployed on Heroku!');
+    await loadAppDetailInfo();
   } catch (x) {
-    $('detailDeployStatus').textContent = x.message;
+    $('ghDeployStatus').textContent = x.message;
     toast(x.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '🚀 Host / Deploy Repo';
   }
 };
 
