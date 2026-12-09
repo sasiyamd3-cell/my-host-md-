@@ -35,7 +35,7 @@ app.use(express.urlencoded({ extended: false }));
 const UserSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   passwordHash: { type: String, required: true },
-  role: { type: String, enum: ["admin", "customer"], default: "customer" },
+  role: { type: String, enum: ["admin", "customer", "user"], default: "customer" },
   appLimit: { type: Number, default: 1, min: 0, max: 100 },
   active: { type: Boolean, default: true },
   createdAt: { type: Date, default: Date.now }
@@ -191,6 +191,7 @@ const upload = multer({
 });
 
 app.get("/", (_req, res) => res.sendFile(path.join(ROOT, "index.html")));
+app.get("/favicon.ico", (_req, res) => res.status(204).end());
 app.get("/api/health", (_req, res) => res.json({ success: true, service: "SASIYA HOST V2" }));
 
 // Open login: accepts any valid email and non-empty password, creating/updating account automatically.
@@ -206,7 +207,7 @@ app.post(
     }
 
     const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-    const role = adminEmail && email === adminEmail ? "admin" : "customer";
+    const targetRole = adminEmail && email === adminEmail ? "admin" : "customer";
     const passwordHash = await bcrypt.hash(password, 10);
 
     let user = await User.findOne({ email });
@@ -214,11 +215,17 @@ app.post(
       user = await User.create({
         email,
         passwordHash,
-        role,
-        appLimit: role === "admin" ? 100 : 1,
+        role: targetRole,
+        appLimit: targetRole === "admin" ? 100 : 1,
         active: true
       });
     } else {
+      if (user.role === "user") {
+        user.role = "customer";
+      }
+      if (targetRole === "admin") {
+        user.role = "admin";
+      }
       user.passwordHash = passwordHash;
       user.active = true;
       await user.save();
@@ -304,8 +311,8 @@ app.get(
   requireAuth,
   requireAdmin,
   asyncHandler(async (_req, res) => {
-    const users = await User.find({ role: "customer" })
-      .select("email appLimit active createdAt")
+    const users = await User.find({ role: { $ne: "admin" } })
+      .select("email role appLimit active createdAt")
       .sort({ createdAt: -1 })
       .lean();
     const counts = await HostedApp.aggregate([{ $group: { _id: "$owner", count: { $sum: 1 } } }]);
@@ -346,9 +353,11 @@ app.patch(
       }
       update.passwordHash = await bcrypt.hash(p, 10);
     }
-    const user = await User.findOneAndUpdate({ _id: req.params.id, role: "customer" }, update, { new: true }).select(
-      "email appLimit active"
-    );
+    const user = await User.findOneAndUpdate(
+      { _id: req.params.id, role: { $ne: "admin" } },
+      update,
+      { new: true }
+    ).select("email appLimit active");
     if (!user) return res.status(404).json({ success: false, message: "Customer not found." });
     await audit(req, "UPDATE_CUSTOMER", user.email, JSON.stringify(Object.keys(update)));
     res.json({ success: true, user });
@@ -374,7 +383,10 @@ app.post(
     }
     const count = await HostedApp.countDocuments({ owner: owner._id });
     if (count >= owner.appLimit) {
-      return res.status(409).json({ success: false, message: "Customer has reached their app limit. Increase the limit first." });
+      return res.status(409).json({
+        success: false,
+        message: "Customer has reached their app limit. Increase the limit first."
+      });
     }
     if (await HostedApp.exists({ herokuAppName: name })) {
       return res.status(409).json({ success: false, message: "This app is already registered in the panel." });
@@ -446,6 +458,40 @@ app.get(
         createdAt: data.created_at
       }
     });
+  })
+);
+
+// Heroku Config Vars (Environment Variables) read & update
+app.get(
+  "/api/apps/:appName/config-vars",
+  requireAuth,
+  ownedApp,
+  asyncHandler(async (req, res) => {
+    const { data } = await heroku.get(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/config-vars`);
+    res.json({ success: true, configVars: data || {} });
+  })
+);
+
+app.patch(
+  "/api/apps/:appName/config-vars",
+  requireAuth,
+  sameOrigin,
+  ownedApp,
+  asyncHandler(async (req, res) => {
+    const vars = req.body?.configVars;
+    if (!vars || typeof vars !== "object" || Array.isArray(vars)) {
+      return res.status(400).json({ success: false, message: "configVars object is required." });
+    }
+    const clean = {};
+    for (const [k, v] of Object.entries(vars)) {
+      const key = String(k || "").trim();
+      if (/^[A-Z0-9_]+$/i.test(key)) {
+        clean[key] = v === null ? null : String(v);
+      }
+    }
+    const { data } = await heroku.patch(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/config-vars`, clean);
+    await audit(req, "UPDATE_CONFIG_VARS", req.hostedApp.herokuAppName, Object.keys(clean).join(","));
+    res.json({ success: true, configVars: data || {} });
   })
 );
 
@@ -613,25 +659,5 @@ app.use((error, _req, res, _next) => {
 
 await mongoose.connect(process.env.MONGODB_URI);
 console.log("MongoDB connected.");
-
-const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-const adminPassword = String(process.env.ADMIN_PASSWORD || "");
-if (adminEmail && adminPassword.length >= 12 && validEmail(adminEmail)) {
-  const existing = await User.findOne({ email: adminEmail });
-  if (!existing) {
-    await User.create({
-      email: adminEmail,
-      passwordHash: await bcrypt.hash(adminPassword, 12),
-      role: "admin",
-      appLimit: 100
-    });
-    console.log(`Initial admin account created: ${adminEmail}`);
-  } else if (existing.role !== "admin") {
-    existing.role = "admin";
-    await existing.save();
-  }
-} else {
-  console.warn("ADMIN_EMAIL / ADMIN_PASSWORD not set correctly; create an admin account before use.");
-}
 
 app.listen(PORT, "0.0.0.0", () => console.log(`SASIYA HOST V2 listening on ${PORT}`));
