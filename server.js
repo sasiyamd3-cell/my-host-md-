@@ -278,6 +278,33 @@ async function uploadFilesToGithubRepo({ token, repoFull, branch, files }) {
   return results;
 }
 
+async function uploadSourceTarballToHeroku(putUrlString, archiveBuffer) {
+  const putUrl = new URL(putUrlString);
+  if (putUrl.protocol !== "https:") {
+    throw new Error("Heroku returned an invalid source upload URL.");
+  }
+
+  try {
+    await axios.put(putUrl.toString(), archiveBuffer, {
+      maxBodyLength: Infinity,
+      maxContentLength: Infinity,
+      timeout: 120000,
+      headers: {
+        "Content-Length": archiveBuffer.length,
+        "Content-Type": ""
+      },
+      transformRequest: [(data) => data]
+    });
+  } catch (err) {
+    const status = err.response?.status || err.status || 403;
+    const rawDetail =
+      typeof err.response?.data === "string"
+        ? err.response.data.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 220)
+        : err.message || "";
+    throw new Error(`Source upload failed (${status})${rawDetail ? `: ${rawDetail}` : "."}`);
+  }
+}
+
 async function deployGithubRepoToHeroku(hostedAppRecord, token = "", actorEmail = "system") {
   const repoFull = hostedAppRecord.githubRepo;
   const branch = hostedAppRecord.githubBranch || "main";
@@ -354,16 +381,7 @@ async function deployGithubRepoToHeroku(hostedAppRecord, token = "", actorEmail 
 
     const appName = hostedAppRecord.herokuAppName;
     const source = await heroku.post(`/apps/${encodeURIComponent(appName)}/sources`);
-    const putUrl = new URL(source.data.source_blob.put_url);
-    if (putUrl.protocol !== "https:") throw new Error("Heroku returned an invalid source upload URL.");
-
-    const putResponse = await fetch(putUrl, {
-      method: "PUT",
-      headers: { "Content-Type": "application/octet-stream" },
-      body: archiveBuffer,
-      signal: AbortSignal.timeout(120000)
-    });
-    if (!putResponse.ok) throw new Error(`Source upload failed (${putResponse.status}).`);
+    await uploadSourceTarballToHeroku(source.data.source_blob.put_url, archiveBuffer);
 
     const build = await heroku.post(`/apps/${encodeURIComponent(appName)}/builds`, {
       source_blob: { url: source.data.source_blob.get_url }
