@@ -1,91 +1,857 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090914"><title>SASIYA HOST V2</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0a14">
+<title>SASIYA HOST V2</title>
 <style>
-:root{color-scheme:dark;--bg:#090914;--panel:#141322;--line:#ffffff17;--muted:#9692a9;--purple:#a98aff;--text:#f7f5ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#251943 0,transparent 35%),var(--bg);color:var(--text);font:14px Inter,system-ui,Arial,sans-serif;min-height:100vh}
-button,input,select{font:inherit}button{cursor:pointer;border:0}.wrap{max-width:1120px;width:calc(100% - 32px);margin:auto}
-header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-.logo{font-size:20px;font-weight:900;letter-spacing:1px}.logo span{color:var(--purple)}.pill{border:1px solid #8266bd55;background:#1b1630;color:#cbbaff;padding:8px 11px;border-radius:30px;font-size:10px;letter-spacing:1px}
-.hero{padding:40px 0 24px}.eyebrow{color:var(--purple);font-size:10px;letter-spacing:2px;font-weight:800;margin:0 0 9px}.hero h1{font-size:clamp(32px,6vw,49px);letter-spacing:-1.8px;margin:0}.hero p:last-child{color:var(--muted);margin:10px 0 0}
-.panel{background:linear-gradient(145deg,#181628,#11101c);border:1px solid var(--line);border-radius:17px;padding:22px;margin-bottom:17px;box-shadow:0 18px 60px #0002}
-h2{font-size:17px;margin:0 0 17px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{margin:12px 0}.field label{display:block;color:#aaa5bd;font-size:10px;letter-spacing:1.2px;margin:0 0 8px}
-input,select{width:100%;height:45px;border:1px solid #39334e;background:#0d0c17;border-radius:9px;color:white;padding:0 12px;outline:none}input:focus,select:focus{border-color:var(--purple)}
-.primary{background:linear-gradient(100deg,#744be8,#a06aff);color:white;font-weight:800;padding:13px 16px;border-radius:9px}.secondary{background:#211b35;color:#d7caff;padding:10px 13px;border-radius:9px;border:1px solid #ffffff13}.danger{background:#351a2a;color:#ff9eb3;padding:9px 12px;border-radius:8px}
-.full{width:100%;margin-top:10px}.muted{color:var(--muted)}.small{font-size:11px}.hidden{display:none!important}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:13px}.app{background:#100f1b;border:1px solid var(--line);padding:17px;border-radius:13px;min-width:0}.app h3{font-size:15px;margin:0;overflow-wrap:anywhere}.app a{color:var(--purple);display:block;overflow-wrap:anywhere;margin:12px 0;text-decoration:none;font-size:12px}.tag{font-size:10px;color:#8ce3b4;background:#173126;border-radius:20px;padding:5px 8px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.toolbar button{font-size:11px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;background:#080811;border:1px solid var(--line);padding:14px;border-radius:10px;color:#cfc8e4;font:12px/1.6 ui-monospace,monospace}
-.notice{font-size:12px;color:#c6b4ff;min-height:18px;margin-top:10px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:540px}td,th{text-align:left;border-bottom:1px solid var(--line);padding:12px 9px;font-size:12px}th{color:#aaa5bd;font-size:10px;letter-spacing:1px}
-footer{text-align:center;padding:28px;color:#77738a;font-size:10px;letter-spacing:2px}
-@media(max-width:650px){.grid{grid-template-columns:1fr}.panel{padding:17px}.hero{padding-top:30px}}
-</style></head>
-<body><div class="wrap">
-<header><div class="logo">SASIYA<span>HOST</span></div><div class="row"><span class="pill">HEROKU CONTROL PANEL</span><button id="logout" class="secondary hidden">Logout</button></div></header>
-<section class="hero"><p class="eyebrow">CLOUD MANAGEMENT PLATFORM</p><h1>One panel. <span style="color:var(--purple)">Full control.</span></h1><p>Manage customer accounts, app assignments and deployments.</p></section>
+:root{
+  color-scheme:dark;
+  --bg:#0a0a14;--bg-2:#0f0f1c;--panel:#141425;--panel-2:#1a1a2e;
+  --line:#ffffff10;--line-2:#ffffff18;
+  --muted:#8b87a3;--muted-2:#6b6785;
+  --purple:#a98aff;--purple-2:#7c5cff;--purple-glow:#7c5cff40;
+  --green:#4ade80;--red:#f87171;--amber:#fbbf24;--blue:#60a5fa;
+  --text:#f5f3ff;--text-2:#c8c4dd;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 20px 60px -20px #000a;
+  --sidebar-w:260px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font:14px/1.5 'Inter',system-ui,-apple-system,Arial,sans-serif;
+  min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(ellipse 600px 400px at 15% 0%,#7c5cff22,transparent 60%),
+    radial-gradient(ellipse 500px 400px at 85% 10%,#a98aff18,transparent 60%),
+    radial-gradient(ellipse 700px 500px at 50% 100%,#4a2a8a20,transparent 70%);
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--purple);text-decoration:none}
+a:hover{text-decoration:underline}
 
-<section id="loginPanel" class="panel" style="max-width:440px;margin:0 auto 35px">
-<p class="eyebrow">SECURE ACCESS</p><h2>Sign in to SASIYA HOST</h2>
-<form id="loginForm"><div class="field"><label>EMAIL ADDRESS</label><input id="loginEmail" type="email" autocomplete="username" required></div>
-<div class="field"><label>PASSWORD</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
-<button class="primary full">Login to panel →</button><p id="loginMsg" class="notice"></p></form>
-<p class="muted small">Customer accounts are created by the administrator.</p></section>
+/* ============ LAYOUT ============ */
+.app-shell{display:flex;min-height:100vh}
+.sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  background:linear-gradient(180deg,var(--bg-2),#0c0c18);
+  border-right:1px solid var(--line);
+  padding:22px 16px;display:flex;flex-direction:column;gap:6px;
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  transition:transform .3s ease;
+}
+.main{flex:1;min-width:0;padding:24px 28px 60px;max-width:1400px;margin:0 auto;width:100%}
 
-<section id="dashboard" class="hidden">
-<div class="row" style="margin:8px 0 17px"><div><p class="eyebrow">CONTROL CENTER</p><h2 id="welcome" style="margin:0">Dashboard</h2></div><span id="roleTag" class="pill"></span></div>
-<section id="adminArea" class="hidden">
-<div class="grid">
-<div class="panel"><p class="eyebrow">CUSTOMER MANAGEMENT</p><h2>Create customer account</h2>
-<form id="createUserForm"><div class="field"><label>CUSTOMER EMAIL</label><input id="newEmail" type="email" required></div>
-<div class="field"><label>TEMPORARY PASSWORD (MIN 10 CHARACTERS)</label><input id="newPassword" type="text" minlength="10" required></div>
-<div class="field"><label>APP LIMIT</label><input id="newLimit" type="number" min="0" max="100" value="1" required></div>
-<button class="primary full">＋ Create customer</button><p id="userMsg" class="notice"></p></form></div>
+/* ============ SIDEBAR ============ */
+.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 22px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.brand-mark{
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple-2),var(--purple));
+  display:grid;place-items:center;font-weight:900;font-size:16px;color:#fff;
+  box-shadow:0 8px 24px -6px var(--purple-glow);
+}
+.brand-text{font-size:16px;font-weight:800;letter-spacing:.3px;line-height:1.1}
+.brand-text span{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:600;margin-top:3px}
+.nav-section{font-size:9px;letter-spacing:1.8px;color:var(--muted-2);font-weight:700;padding:16px 10px 8px}
+.nav-link{
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--radius-sm);
+  color:var(--text-2);font-weight:500;font-size:13px;transition:.18s;cursor:pointer;border:1px solid transparent;
+}
+.nav-link:hover{background:#ffffff08;color:var(--text)}
+.nav-link.active{background:linear-gradient(100deg,#7c5cff26,#a98aff10);color:#fff;border-color:#a98aff30}
+.nav-link svg{width:17px;height:17px;flex-shrink:0;opacity:.85}
+.nav-link .badge{margin-left:auto;font-size:10px;background:var(--purple-2);color:#fff;padding:2px 7px;border-radius:20px;font-weight:700}
+.sidebar-footer{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--radius-sm);background:#ffffff06}
+.avatar{
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple-2),var(--purple));
+  display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;
+}
+.user-chip .u-info{min-width:0;flex:1}
+.user-chip .u-email{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-chip .u-role{font-size:10px;color:var(--muted);letter-spacing:.5px}
 
-<div class="panel"><p class="eyebrow">HEROKU APP ASSIGNMENT</p><h2>Create & assign app</h2>
-<form id="createAppForm"><div class="field"><label>CUSTOMER EMAIL</label><input id="assignEmail" type="email" required></div>
-<div class="field"><label>HEROKU APP NAME</label><input id="appName" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" minlength="3" maxlength="30" placeholder="customer-bot-01" required></div>
-<div class="field"><label>REGION</label><select id="appRegion"><option value="us">United States</option><option value="eu">Europe</option></select></div>
-<button class="primary full">Create on Heroku & assign</button><p id="appMsg" class="notice"></p></form></div>
+/* ============ TOPBAR (mobile) ============ */
+.topbar{display:none;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg-2);position:sticky;top:0;z-index:40}
+.hamburger{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#ffffff08}
+.hamburger svg{width:20px;height:20px}
+
+/* ============ HEADER ============ */
+.page-head{margin-bottom:24px}
+.eyebrow{color:var(--purple);font-size:10px;letter-spacing:2px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:'';width:18px;height:2px;border-radius:2px;background:var(--purple)}
+.page-head h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px;font-weight:800;line-height:1.15}
+.page-head p{color:var(--muted);margin-top:8px;font-size:13px;max-width:600px}
+
+/* ============ PANELS ============ */
+.panel{
+  background:linear-gradient(160deg,var(--panel),#11111e);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;margin-bottom:18px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.panel::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,#ffffff18,transparent)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.panel-head h2{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.panel-head .sub{color:var(--muted);font-size:12px;margin-top:4px}
+
+/* ============ FORM ============ */
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field{margin-bottom:14px}
+.field label{display:block;color:var(--text-2);font-size:10px;letter-spacing:1.2px;font-weight:700;margin-bottom:8px;text-transform:uppercase}
+.field .hint{font-size:11px;color:var(--muted);margin-top:6px}
+input,select{
+  width:100%;height:44px;border:1px solid #ffffff14;background:#0b0b15;
+  border-radius:var(--radius-sm);color:#fff;padding:0 13px;outline:none;transition:.18s;
+}
+input:hover,select:hover{border-color:#ffffff22}
+input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
+input::placeholder{color:var(--muted-2)}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 16px;border-radius:var(--radius-sm);font-weight:700;font-size:13px;
+  transition:.18s;white-space:nowrap;
+}
+.btn svg{width:16px;height:16px}
+.btn-primary{background:linear-gradient(100deg,var(--purple-2),var(--purple));color:#fff;box-shadow:0 8px 24px -8px var(--purple-glow)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 28px -8px var(--purple-glow)}
+.btn-secondary{background:#ffffff0a;color:var(--text-2);border:1px solid var(--line-2)}
+.btn-secondary:hover{background:#ffffff14;color:#fff}
+.btn-danger{background:#f8717118;color:var(--red);border:1px solid #f8717130}
+.btn-danger:hover{background:#f8717126}
+.btn-ghost{background:transparent;color:var(--muted);padding:8px 10px}
+.btn-ghost:hover{color:#fff;background:#ffffff08}
+.btn-block{width:100%}
+.btn-sm{padding:8px 12px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+
+/* ============ BADGES ============ */
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:30px;
+  font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  background:#ffffff08;border:1px solid var(--line-2);color:var(--text-2);
+}
+.pill.purple{background:#a98aff18;border-color:#a98aff40;color:var(--purple)}
+.pill.green{background:#4ade8018;border-color:#4ade8040;color:var(--green)}
+.pill.red{background:#f8717118;border-color:#f8717140;color:var(--red)}
+.pill.amber{background:#fbbf2418;border-color:#fbbf2440;color:var(--amber)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
+.dot.pulse{animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ============ CARDS (apps) ============ */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.app-card{
+  background:linear-gradient(160deg,var(--panel-2),#131322);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;transition:.2s;position:relative;overflow:hidden;
+}
+.app-card:hover{border-color:#a98aff40;transform:translateY(-2px);box-shadow:0 16px 40px -16px #000}
+.app-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--purple),transparent);opacity:0;transition:.3s}
+.app-card:hover::before{opacity:1}
+.app-card .app-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
+.app-card h3{font-size:15px;font-weight:700;overflow-wrap:anywhere;letter-spacing:-.2px}
+.app-card .app-url{
+  display:flex;align-items:center;gap:6px;font-size:11px;color:var(--purple);
+  padding:8px 10px;background:#7c5cff10;border-radius:8px;border:1px solid #7c5cff20;
+  margin-bottom:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.app-card .app-url svg{width:13px;height:13px;flex-shrink:0}
+.app-card .app-url.empty{color:var(--muted);background:#ffffff06;border-color:var(--line)}
+.app-meta{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:12px}
+.app-meta .m-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.app-meta .m-key{color:var(--muted);font-size:11px}
+.app-meta .m-val{color:var(--text-2);font-weight:600;font-size:12px;overflow-wrap:anywhere;text-align:right}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.toolbar .btn{flex:1;min-width:0}
+
+/* ============ TABLE ============ */
+.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:560px}
+td,th{text-align:left;padding:13px 14px;font-size:12.5px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:10px;letter-spacing:1.2px;font-weight:700;text-transform:uppercase;background:#ffffff04}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:.15s}
+tbody tr:hover{background:#ffffff04}
+.cell-email{font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.cell-limit input{width:72px;height:34px;padding:0 8px;font-size:12px}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ============ LOGS ============ */
+pre{
+  white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px;overflow:auto;
+  background:#080811;border:1px solid var(--line);padding:14px;border-radius:var(--radius-sm);
+  color:#c8c4dd;font:12px/1.7 ui-monospace,'SF Mono',monospace;
+}
+pre.app-logs{margin-top:12px;max-height:260px;font-size:11px}
+
+/* ============ LOGIN ============ */
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
+.login-card{
+  width:100%;max-width:420px;background:linear-gradient(160deg,var(--panel),#0d0d1a);
+  border:1px solid var(--line-2);border-radius:20px;padding:32px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.login-card::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,#a98aff60,transparent)}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.login-brand .brand-mark{width:44px;height:44px;font-size:18px}
+.login-card h1{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+.login-card .sub{color:var(--muted);font-size:13px;margin-bottom:24px}
+
+/* ============ TOAST ============ */
+.toast-wrap{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:100;pointer-events:none}
+.toast{
+  background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;
+  padding:13px 16px;font-size:13px;box-shadow:0 16px 40px -10px #000c;
+  display:flex;align-items:center;gap:10px;pointer-events:auto;
+  animation:slideIn .3s ease;max-width:360px;
+}
+.toast.success{border-color:#4ade8040}
+.toast.error{border-color:#f8717140}
+.toast .t-icon{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:11px;font-weight:800}
+.toast.success .t-icon{background:#4ade8020;color:var(--green)}
+.toast.error .t-icon{background:#f8717120;color:var(--red)}
+@keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ============ SKELETON ============ */
+.skeleton{background:linear-gradient(90deg,#ffffff06,#ffffff12,#ffffff06);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:6px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* ============ EMPTY STATE ============ */
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state svg{width:44px;height:44px;opacity:.4;margin-bottom:14px}
+.empty-state h3{font-size:14px;color:var(--text-2);margin-bottom:6px}
+.empty-state p{font-size:12px;max-width:320px;margin:0 auto}
+
+/* ============ VIEWS ============ */
+.view{animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.hidden{display:none!important}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:900px){
+  .sidebar{position:fixed;z-index:50;transform:translateX(-100%);box-shadow:0 0 60px #000}
+  .sidebar.open{transform:translateX(0)}
+  .topbar{display:flex}
+  .main{padding:20px 16px 60px}
+  .grid-2{grid-template-columns:1fr}
+  .overlay{position:fixed;inset:0;background:#000a;z-index:45;opacity:0;pointer-events:none;transition:.3s}
+  .overlay.show{opacity:1;pointer-events:auto}
+}
+@media(max-width:600px){
+  .panel{padding:17px}
+  .cards{grid-template-columns:1fr}
+  .toolbar .btn{flex:1 1 100%}
+  .login-card{padding:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN VIEW ============ -->
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-text">SASIYA<span>HOST V2</span></div>
+    </div>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in to your control panel</p>
+    <form id="loginForm">
+      <div class="field">
+        <label>Email address</label>
+        <input id="loginEmail" type="email" autocomplete="username" placeholder="you@example.com" required>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:6px">Sign in →</button>
+    </form>
+    <p class="muted" style="font-size:11px;text-align:center;margin-top:18px;color:var(--muted)">
+      Customer accounts are created by the administrator.
+    </p>
+  </div>
 </div>
-<div class="panel"><div class="row"><h2>Customers</h2><button id="refreshUsers" class="secondary">↻ Refresh</button></div><div class="tablewrap"><table><thead><tr><th>EMAIL</th><th>APPS</th><th>LIMIT</th><th>ACCOUNT</th><th>MANAGE</th></tr></thead><tbody id="usersTable"></tbody></table></div></div>
-<div class="panel"><div class="row"><h2>All assigned apps</h2><button id="refreshAdminApps" class="secondary">↻ Refresh</button></div><div id="adminApps" class="cards"></div></div>
-<div class="panel"><h2>Admin activity logs</h2><pre id="auditLogs">Loading…</pre></div>
-</section>
 
-<section id="customerArea" class="hidden">
-<div class="panel"><div class="row"><div><p class="eyebrow">YOUR HOSTING ACCOUNT</p><h2 style="margin:0">Assigned applications</h2></div><span id="quota" class="pill"></span></div>
-<p class="muted small">Only applications assigned to your account are shown here. Contact the administrator to request additional app slots.</p></div>
-<div id="customerApps" class="cards"></div>
-</section>
-</section>
-<footer>SASIYA HOST V2 · POWERED BY HEROKU PLATFORM API</footer>
+<!-- ============ APP SHELL ============ -->
+<div id="appView" class="app-shell hidden">
+  <div class="overlay" id="overlay"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-text">SASIYA<span>HOST V2</span></div>
+    </div>
+
+    <div class="nav-section">NAVIGATION</div>
+    <a class="nav-link active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Dashboard
+    </a>
+
+    <!-- Admin nav -->
+    <div id="adminNav" class="hidden">
+      <a class="nav-link" data-view="customers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Customers <span class="badge" id="customerCount">0</span>
+      </a>
+      <a class="nav-link" data-view="apps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        Applications
+      </a>
+      <a class="nav-link" data-view="logs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+        Activity Logs
+      </a>
+    </div>
+
+    <!-- Customer nav -->
+    <div id="customerNav" class="hidden">
+      <a class="nav-link" data-view="myapps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        My Applications
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="avatar" id="userAvatar">?</div>
+        <div class="u-info">
+          <div class="u-email" id="userEmail">—</div>
+          <div class="u-role" id="userRole">—</div>
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-block btn-sm" id="logoutBtn" style="margin-top:10px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        Sign out
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Mobile topbar -->
+    <div class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+      <div class="brand-text" style="font-size:14px">SASIYA<span>HOST</span></div>
+      <div class="avatar" id="userAvatarMobile" style="width:32px;height:32px;font-size:12px">?</div>
+    </div>
+
+    <!-- ============ DASHBOARD VIEW (admin) ============ -->
+    <section id="view-dashboard" class="view">
+      <div class="page-head">
+        <p class="eyebrow">CONTROL CENTER</p>
+        <h1 id="welcomeTitle">Dashboard</h1>
+        <p>Manage customer accounts, app assignments and deployments.</p>
+      </div>
+
+      <div id="adminDashboard" class="hidden">
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Create customer</h2>
+                <div class="sub">Add a new customer account</div>
+              </div>
+            </div>
+            <form id="createUserForm">
+              <div class="field">
+                <label>Customer email</label>
+                <input id="newEmail" type="email" placeholder="customer@example.com" required>
+              </div>
+              <div class="field">
+                <label>Temporary password</label>
+                <input id="newPassword" type="text" minlength="10" placeholder="Min 10 characters" required>
+              </div>
+              <div class="field">
+                <label>App limit</label>
+                <input id="newLimit" type="number" min="0" max="100" value="1" required>
+              </div>
+              <button class="btn btn-primary btn-block">＋ Create customer</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <h2>Create & assign app</h2>
+                <div class="sub">Deploy a new Heroku app</div>
+              </div>
+            </div>
+            <form id="createAppForm">
+              <div class="field">
+                <label>Customer email</label>
+                <input id="assignEmail" type="email" placeholder="customer@example.com" required>
+              </div>
+              <div class="field">
+                <label>Heroku app name</label>
+                <input id="appName" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" minlength="3" maxlength="30" placeholder="customer-bot-01" required>
+                <div class="hint">Lowercase letters, numbers and dashes only</div>
+              </div>
+              <div class="field">
+                <label>Region</label>
+                <select id="appRegion">
+                  <option value="us">United States</option>
+                  <option value="eu">Europe</option>
+                </select>
+              </div>
+              <button class="btn btn-primary btn-block">Create on Heroku & assign</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Recent applications</h2>
+              <div class="sub">All apps assigned across customers</div>
+            </div>
+            <a class="btn btn-secondary btn-sm" data-view="apps">View all →</a>
+          </div>
+          <div id="dashboardApps" class="cards"></div>
+        </div>
+      </div>
+
+      <div id="customerDashboard" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow" style="margin-bottom:6px">YOUR HOSTING ACCOUNT</p>
+              <h2 style="margin:0">Assigned applications</h2>
+            </div>
+            <span id="quota" class="pill purple"></span>
+          </div>
+          <p class="muted" style="font-size:12px;color:var(--muted)">Only applications assigned to your account are shown here. Contact the administrator to request additional app slots.</p>
+        </div>
+        <div id="customerApps" class="cards"></div>
+      </div>
+    </section>
+
+    <!-- ============ CUSTOMERS VIEW ============ -->
+    <section id="view-customers" class="view hidden">
+      <div class="page-head">
+        <p class="eyebrow">CUSTOMER MANAGEMENT</p>
+        <h1>Customers</h1>
+        <p>Manage customer accounts, limits and access.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>All customers</h2></div>
+          <button class="btn btn-secondary btn-sm" id="refreshUsers">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Email</th><th>Apps</th><th>Limit</th><th>Status</th><th>Manage</th></tr></thead>
+            <tbody id="usersTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ APPS VIEW ============ -->
+    <section id="view-apps" class="view hidden">
+      <div class="page-head">
+        <p class="eyebrow">APPLICATIONS</p>
+        <h1>All assigned apps</h1>
+        <p>Manage deployments, view status and inspect logs.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Applications</h2></div>
+          <button class="btn btn-secondary btn-sm" id="refreshAdminApps">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+            Refresh
+          </button>
+        </div>
+        <div id="adminApps" class="cards"></div>
+      </div>
+    </section>
+
+    <!-- ============ LOGS VIEW ============ -->
+    <section id="view-logs" class="view hidden">
+      <div class="page-head">
+        <p class="eyebrow">AUDIT</p>
+        <h1>Activity logs</h1>
+        <p>Every action performed in the control panel.</p>
+      </div>
+      <div class="panel">
+        <pre id="auditLogs" style="max-height:600px">Loading…</pre>
+      </div>
+    </section>
+
+    <!-- ============ MY APPS VIEW (customer) ============ -->
+    <section id="view-myapps" class="view hidden">
+      <div class="page-head">
+        <p class="eyebrow">YOUR APPS</p>
+        <h1>My applications</h1>
+        <p>Deploy, inspect logs and check status of your apps.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Assigned apps</h2></div>
+          <span id="quotaMobile" class="pill purple"></span>
+        </div>
+      </div>
+      <div id="customerAppsMobile" class="cards"></div>
+    </section>
+  </main>
 </div>
+
+<!-- Toast container -->
+<div class="toast-wrap" id="toastWrap"></div>
+
 <script>
-const $=id=>document.getElementById(id);
-let currentUser=null;
-async function api(url,options={}){const r=await fetch(url,{credentials:"same-origin",...options,headers:{...(options.body instanceof FormData?{}:options.body?{"Content-Type":"application/json"}:{}),...options.headers}});const d=await r.json().catch(()=>({}));if(!r.ok||!d.success)throw Error(d.message||"Request failed");return d}
-function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function msg(id,s){$(id).textContent=s}
-function showLogin(){ $("loginPanel").classList.remove("hidden");$("dashboard").classList.add("hidden");$("logout").classList.add("hidden")}
-async function start(){try{const d=await api("/api/me");currentUser=d.user;render(d)}catch{showLogin()}}
-function render(d){$("loginPanel").classList.add("hidden");$("dashboard").classList.remove("hidden");$("logout").classList.remove("hidden");$("welcome").textContent=d.user.email;$("roleTag").textContent=d.user.role.toUpperCase();$("adminArea").classList.toggle("hidden",d.user.role!=="admin");$("customerArea").classList.toggle("hidden",d.user.role==="admin");if(d.user.role==="admin"){loadUsers();loadAdminApps();loadAudit()}else{$("quota").textContent=`${d.apps.length} / ${d.user.appLimit} APPS`;$("customerApps").innerHTML=d.apps.length?d.apps.map(a=>appCard(a.appName,false)).join(""):'<p class="muted">No apps assigned yet. Please contact your administrator.</p>'}}
-function appCard(name,isAdmin){return `<article class="app"><div class="row"><h3>${esc(name)}</h3><span class="tag">ASSIGNED</span></div><div id="state-${esc(name)}" class="muted small" style="margin-top:10px">Loading status…</div><a id="url-${esc(name)}" target="_blank" rel="noopener"></a><div class="toolbar"><button class="secondary" data-action="status" data-app="${esc(name)}">Status</button><button class="secondary" data-action="logs" data-app="${esc(name)}">Logs</button>${!isAdmin?`<button class="primary" data-action="deploy" data-app="${esc(name)}">Deploy ZIP</button><input class="hidden" type="file" accept=".zip" id="file-${esc(name)}">`:''}${isAdmin?`<button class="danger" data-action="delete" data-app="${esc(name)}">Delete</button>`:''}</div><pre class="hidden" id="logs-${esc(name)}"></pre><p class="notice" id="note-${esc(name)}"></p></article>`}
-async function loadUsers(){try{const d=await api("/api/admin/users");$("usersTable").innerHTML=d.users.map(u=>`<tr><td>${esc(u.email)}</td><td>${u.appCount}</td><td><input style="width:75px;height:34px" type="number" min="0" max="100" value="${u.appLimit}" id="limit-${u.id}"></td><td>${u.active?"Active":"Disabled"}</td><td><button class="secondary" data-user="${u.id}" data-email="${esc(u.email)}">Save</button> <button class="secondary" data-toggle="${u.id}" data-active="${u.active}">${u.active?"Disable":"Enable"}</button></td></tr>`).join("")||'<tr><td colspan="5">No customers yet.</td></tr>'}catch(e){msg("userMsg",e.message)}}
-async function loadAdminApps(){try{const d=await api("/api/admin/apps");$("adminApps").innerHTML=d.apps.map(a=>`<article class="app"><h3>${esc(a.appName)}</h3><p class="muted small">${esc(a.assignedEmail)}</p></article>`).join("")||'<p class="muted">No apps assigned.</p>'}catch(e){$("adminApps").textContent=e.message}}
-async function loadAudit(){try{const d=await api("/api/admin/audit");$("auditLogs").textContent=d.logs.map(x=>`${new Date(x.createdAt).toLocaleString()} | ${x.actorEmail} | ${x.action} | ${x.target} | ${x.detail||""}`).join("\n")||"No activity yet."}catch(e){$("auditLogs").textContent=e.message}}
-async function refresh(){const d=await api("/api/me");render(d)}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();msg("loginMsg","Signing in…");try{await api("/api/login",{method:"POST",body:JSON.stringify({email:$("loginEmail").value,password:$("loginPassword").value})});await start()}catch(x){msg("loginMsg",x.message)}});
-$("logout").onclick=async()=>{try{await api("/api/logout",{method:"POST"})}finally{currentUser=null;showLogin()}};
-$("createUserForm").onsubmit=async e=>{e.preventDefault();msg("userMsg","Creating account…");try{const d=await api("/api/admin/users",{method:"POST",body:JSON.stringify({email:$("newEmail").value,password:$("newPassword").value,appLimit:Number($("newLimit").value)})});msg("userMsg",`Created ${d.user.email}`);$("createUserForm").reset();$("newLimit").value=1;loadUsers()}catch(x){msg("userMsg",x.message)}};
-$("createAppForm").onsubmit=async e=>{e.preventDefault();msg("appMsg","Creating Heroku app and assigning…");try{const d=await api("/api/admin/apps",{method:"POST",body:JSON.stringify({email:$("assignEmail").value,name:$("appName").value,region:$("appRegion").value})});msg("appMsg",`Created and assigned ${d.app.appName}`);$("createAppForm").reset();loadAdminApps();loadUsers()}catch(x){msg("appMsg",x.message)}};
-$("usersTable").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;try{if(b.dataset.user){const id=b.dataset.user;await api(`/api/admin/users/${id}`,{method:"PATCH",body:JSON.stringify({appLimit:Number($(`limit-${id}`).value)})});}else if(b.dataset.toggle){await api(`/api/admin/users/${b.dataset.toggle}`,{method:"PATCH",body:JSON.stringify({active:b.dataset.active!=="true"})});}await loadUsers()}catch(x){alert(x.message)}});
-$("refreshUsers").onclick=loadUsers;$("refreshAdminApps").onclick=loadAdminApps;
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-action]");if(!b)return;const action=b.dataset.action,name=b.dataset.app;const note=$(`note-${name}`);try{
-if(action==="status"){const d=await api(`/api/apps/${encodeURIComponent(name)}`);$(`state-${name}`).textContent=`Status: ${d.app.state} · Region: ${d.app.region}`;$(`url-${name}`).href=d.app.webUrl||"#";$(`url-${name}`).textContent=d.app.webUrl||"";}
-if(action==="logs"){const d=await api(`/api/apps/${encodeURIComponent(name)}/logs?lines=100`);const pre=$(`logs-${name}`);pre.classList.remove("hidden");pre.textContent=d.logs||"No log output returned.";}
-if(action==="deploy"){$(`file-${name}`).click();}
-if(action==="delete"){if(!confirm(`Permanently delete ${name} from Heroku?`))return;await api(`/api/admin/apps/${encodeURIComponent(name)}`,{method:"DELETE"});await loadAdminApps();await loadUsers();}
-}catch(x){note.textContent=x.message}});
-document.addEventListener("change",async e=>{if(!e.target.matches('input[type="file"][id^="file-"]'))return;const name=e.target.id.slice(5),file=e.target.files[0];if(!file)return;const note=$(`note-${name}`);note.textContent="Uploading ZIP and starting Heroku build…";const fd=new FormData();fd.append("file",file);try{const d=await api(`/api/apps/${encodeURIComponent(name)}/deploy`,{method:"POST",body:fd});note.textContent=`${d.message} Build ID: ${d.buildId}`;}catch(x){note.textContent=x.message}finally{e.target.value=""}});
+/* ============================================================
+   SASIYA HOST V2 — Redesigned UI
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+let currentUser = null;
+let currentView = 'dashboard';
+
+/* ---------- API ---------- */
+async function api(url, options = {}) {
+  const r = await fetch(url, {
+    credentials: 'same-origin',
+    ...options,
+    headers: {
+      ...(options.body instanceof FormData ? {} : options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...options.headers
+    }
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.success) throw Error(d.message || 'Request failed');
+  return d;
+}
+
+/* ---------- Utils ---------- */
+function esc(v) {
+  return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function initial(email) { return (email || '?').trim()[0].toUpperCase(); }
+
+/* ---------- Toast ---------- */
+function toast(message, type = 'success') {
+  const wrap = $('toastWrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<div class="t-icon">${type === 'success' ? '✓' : '!'}</div><div>${esc(message)}</div>`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(120%)'; setTimeout(() => el.remove(), 300); }, 3500);
+}
+
+/* ---------- Loading / empty ---------- */
+function skeleton(n = 3) {
+  return Array.from({ length: n }).map(() => `
+    <div class="app-card">
+      <div class="skeleton" style="width:60%;height:16px;margin-bottom:14px"></div>
+      <div class="skeleton" style="width:100%;height:32px;margin-bottom:12px"></div>
+      <div class="skeleton" style="width:80%;height:12px;margin-bottom:6px"></div>
+      <div class="skeleton" style="width:50%;height:12px"></div>
+    </div>`).join('');
+}
+function emptyState(title, text, icon = 'box') {
+  const icons = {
+    box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96L12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>'
+  };
+  return `<div class="empty-state" style="grid-column:1/-1">${icons[icon] || icons.box}<h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
+}
+
+/* ---------- App card ---------- */
+function appCard(name, isAdmin) {
+  const safe = esc(name);
+  return `<article class="app-card" id="card-${safe}">
+    <div class="app-head">
+      <h3>${safe}</h3>
+      <span class="tag pill green"><span class="dot pulse"></span> ASSIGNED</span>
+    </div>
+    <a class="app-url empty" id="url-${safe}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6"/><path d="M10 14L21 3"/></svg>
+      <span id="urlText-${safe}">Loading…</span>
+    </a>
+    <div class="app-meta">
+      <div class="m-row"><span class="m-key">Status</span><span class="m-val" id="state-${safe}">—</span></div>
+      <div class="m-row"><span class="m-key">Region</span><span class="m-val" id="region-${safe}">—</span></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn btn-secondary btn-sm" data-action="status" data-app="${safe}">Status</button>
+      <button class="btn btn-secondary btn-sm" data-action="logs" data-app="${safe}">Logs</button>
+      ${!isAdmin ? `<button class="btn btn-primary btn-sm" data-action="deploy" data-app="${safe}">Deploy ZIP</button><input class="hidden" type="file" accept=".zip" id="file-${safe}">` : ''}
+      ${isAdmin ? `<button class="btn btn-danger btn-sm" data-action="delete" data-app="${safe}">Delete</button>` : ''}
+    </div>
+    <pre class="app-logs hidden" id="logs-${safe}"></pre>
+    <p class="notice" id="note-${safe}" style="font-size:11px;color:var(--muted);min-height:14px;margin-top:8px"></p>
+  </article>`;
+}
+
+/* ---------- Navigation ---------- */
+function switchView(view) {
+  currentView = view;
+  $$('.view').forEach(v => v.classList.add('hidden'));
+  const el = $('view-' + view);
+  if (el) { el.classList.remove('hidden'); el.classList.add('view'); }
+  $$('.nav-link').forEach(l => l.classList.toggle('active', l.dataset.view === view));
+  closeSidebar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.addEventListener('click', e => {
+  const link = e.target.closest('[data-view]');
+  if (link) { e.preventDefault(); switchView(link.dataset.view); }
+});
+$('hamburger').onclick = () => { $('sidebar').classList.add('open'); $('overlay').classList.add('show'); };
+$('overlay').onclick = closeSidebar;
+function closeSidebar() { $('sidebar').classList.remove('open'); $('overlay').classList.remove('show'); }
+
+/* ---------- Auth ---------- */
+function showLogin() {
+  $('loginView').classList.remove('hidden');
+  $('appView').classList.add('hidden');
+}
+function showApp() {
+  $('loginView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
+}
+async function start() {
+  try { const d = await api('/api/me'); currentUser = d.user; render(d); }
+  catch { showLogin(); }
+}
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+  try {
+    await api('/api/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('loginEmail').value, password: $('loginPassword').value })
+    });
+    await start();
+  } catch (x) { toast(x.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = 'Sign in →'; }
+});
+$('logoutBtn').onclick = async () => {
+  try { await api('/api/logout', { method: 'POST' }); } finally { currentUser = null; showLogin(); }
+};
+
+/* ---------- Render ---------- */
+function render(d) {
+  showApp();
+  const isAdmin = d.user.role === 'admin';
+  currentUser = d.user;
+
+  // User chip
+  $('userEmail').textContent = d.user.email;
+  $('userRole').textContent = d.user.role.toUpperCase();
+  $('userAvatar').textContent = initial(d.user.email);
+  $('userAvatarMobile').textContent = initial(d.user.email);
+
+  // Nav
+  $('adminNav').classList.toggle('hidden', !isAdmin);
+  $('customerNav').classList.toggle('hidden', isAdmin);
+  $('adminDashboard').classList.toggle('hidden', !isAdmin);
+  $('customerDashboard').classList.toggle('hidden', isAdmin);
+
+  if (isAdmin) {
+    $('welcomeTitle').textContent = 'Welcome back, ' + d.user.email.split('@')[0];
+    loadUsers();
+    loadAdminApps();
+    loadAudit();
+    loadDashboardApps();
+    switchView('dashboard');
+  } else {
+    $('welcomeTitle').textContent = 'Welcome back, ' + d.user.email.split('@')[0];
+    $('quota').textContent = `${d.apps.length} / ${d.user.appLimit} APPS`;
+    $('quotaMobile').textContent = `${d.apps.length} / ${d.user.appLimit} APPS`;
+    const html = d.apps.length
+      ? d.apps.map(a => appCard(a.appName, false)).join('')
+      : emptyState('No apps assigned yet', 'Please contact your administrator to get apps assigned to your account.');
+    $('customerApps').innerHTML = html;
+    $('customerAppsMobile').innerHTML = html;
+    switchView('myapps');
+  }
+}
+
+async function refresh() { const d = await api('/api/me'); render(d); }
+
+/* ---------- Data loaders ---------- */
+async function loadUsers() {
+  $('usersTable').innerHTML = `<tr><td colspan="5"><div class="skeleton" style="height:20px"></div></td></tr>`;
+  try {
+    const d = await api('/api/admin/users');
+    $('customerCount').textContent = d.users.length;
+    $('usersTable').innerHTML = d.users.length
+      ? d.users.map(u => `<tr>
+          <td class="cell-email">${esc(u.email)}</td>
+          <td><span class="pill">${u.appCount}</span></td>
+          <td class="cell-limit"><input type="number" min="0" max="100" value="${u.appLimit}" id="limit-${u.id}"></td>
+          <td>${u.active ? '<span class="pill green"><span class="dot"></span>Active</span>' : '<span class="pill red"><span class="dot"></span>Disabled</span>'}</td>
+          <td><div class="row-actions">
+            <button class="btn btn-secondary btn-sm" data-user="${u.id}">Save</button>
+            <button class="btn btn-ghost btn-sm" data-toggle="${u.id}" data-active="${u.active}">${u.active ? 'Disable' : 'Enable'}</button>
+          </div></td>
+        </tr>`).join('')
+      : `<tr><td colspan="5">${emptyState('No customers yet', 'Create your first customer account to get started.', 'users')}</td></tr>`;
+  } catch (e) { toast(e.message, 'error'); }
+}
+
+async function loadAdminApps() {
+  $('adminApps').innerHTML = skeleton(3);
+  try {
+    const d = await api('/api/admin/apps');
+    $('adminApps').innerHTML = d.apps.length
+      ? d.apps.map(a => `<article class="app-card">
+          <div class="app-head"><h3>${esc(a.appName)}</h3><span class="pill green"><span class="dot"></span>Live</span></div>
+          <div class="app-meta">
+            <div class="m-row"><span class="m-key">Assigned to</span><span class="m-val">${esc(a.assignedEmail)}</span></div>
+          </div>
+        </article>`).join('')
+      : emptyState('No apps assigned yet', 'Create an app and assign it to a customer to see it here.');
+  } catch (e) { $('adminApps').innerHTML = emptyState('Error loading apps', e.message); }
+}
+
+async function loadDashboardApps() {
+  $('dashboardApps').innerHTML = skeleton(2);
+  try {
+    const d = await api('/api/admin/apps');
+    $('dashboardApps').innerHTML = d.apps.length
+      ? d.apps.slice(0, 6).map(a => `<article class="app-card">
+          <div class="app-head"><h3>${esc(a.appName)}</h3><span class="pill green"><span class="dot"></span>Live</span></div>
+          <div class="app-meta"><div class="m-row"><span class="m-key">Owner</span><span class="m-val">${esc(a.assignedEmail)}</span></div></div>
+        </article>`).join('')
+      : emptyState('No apps yet', 'Apps you create will appear here.');
+  } catch (e) { $('dashboardApps').innerHTML = emptyState('Error', e.message); }
+}
+
+async function loadAudit() {
+  try {
+    const d = await api('/api/admin/audit');
+    $('auditLogs').textContent = d.logs.length
+      ? d.logs.map(x => `${new Date(x.createdAt).toLocaleString()}  |  ${x.actorEmail}  |  ${x.action}  |  ${x.target}  |  ${x.detail || ''}`).join('\n')
+      : 'No activity yet.';
+  } catch (e) { $('auditLogs').textContent = e.message; }
+}
+
+/* ---------- Forms ---------- */
+$('createUserForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.disabled = true;
+  try {
+    const d = await api('/api/admin/users', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('newEmail').value, password: $('newPassword').value, appLimit: Number($('newLimit').value) })
+    });
+    toast(`Customer created: ${d.user.email}`);
+    e.target.reset(); $('newLimit').value = 1;
+    loadUsers();
+  } catch (x) { toast(x.message, 'error'); }
+  finally { btn.disabled = false; }
+};
+
+$('createAppForm').onsubmit = async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Creating…';
+  try {
+    const d = await api('/api/admin/apps', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('assignEmail').value, name: $('appName').value, region: $('appRegion').value })
+    });
+    toast(`App created and assigned: ${d.app.appName}`);
+    e.target.reset();
+    loadAdminApps(); loadUsers(); loadDashboardApps();
+  } catch (x) { toast(x.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = 'Create on Heroku & assign'; }
+};
+
+/* ---------- User table actions ---------- */
+$('usersTable').addEventListener('click', async e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  try {
+    if (b.dataset.user) {
+      const id = b.dataset.user;
+      await api(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ appLimit: Number($(`limit-${id}`).value) }) });
+      toast('Limit updated');
+    } else if (b.dataset.toggle) {
+      await api(`/api/admin/users/${b.dataset.toggle}`, { method: 'PATCH', body: JSON.stringify({ active: b.dataset.active !== 'true' }) });
+      toast('Account status updated');
+    }
+    await loadUsers();
+  } catch (x) { toast(x.message, 'error'); }
+});
+
+$('refreshUsers').onclick = loadUsers;
+$('refreshAdminApps').onclick = loadAdminApps;
+
+/* ---------- App actions (delegated) ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-action]');
+  if (!b) return;
+  const action = b.dataset.action, name = b.dataset.app;
+  const note = $(`note-${name}`);
+  try {
+    if (action === 'status') {
+      const d = await api(`/api/apps/${encodeURIComponent(name)}`);
+      $(`state-${name}`).textContent = d.app.state;
+      $(`region-${name}`).textContent = d.app.region;
+      const urlEl = $(`url-${name}`), urlText = $(`urlText-${name}`);
+      if (d.app.webUrl) {
+        urlEl.href = d.app.webUrl; urlEl.classList.remove('empty');
+        urlText.textContent = d.app.webUrl.replace(/^https?:\/\//, '');
+      }
+    }
+    if (action === 'logs') {
+      const d = await api(`/api/apps/${encodeURIComponent(name)}/logs?lines=100`);
+      const pre = $(`logs-${name}`);
+      pre.classList.remove('hidden');
+      pre.textContent = d.logs || 'No log output returned.';
+    }
+    if (action === 'deploy') { $(`file-${name}`).click(); }
+    if (action === 'delete') {
+      if (!confirm(`Permanently delete ${name} from Heroku?`)) return;
+      await api(`/api/admin/apps/${encodeURIComponent(name)}`, { method: 'DELETE' });
+      toast(`Deleted ${name}`);
+      await loadAdminApps(); await loadUsers(); await loadDashboardApps();
+    }
+  } catch (x) { if (note) note.textContent = x.message; toast(x.message, 'error'); }
+});
+
+/* ---------- File upload ---------- */
+document.addEventListener('change', async e => {
+  if (!e.target.matches('input[type="file"][id^="file-"]')) return;
+  const name = e.target.id.slice(5), file = e.target.files[0];
+  if (!file) return;
+  const note = $(`note-${name}`);
+  note.textContent = 'Uploading ZIP and starting Heroku build…';
+  const fd = new FormData(); fd.append('file', file);
+  try {
+    const d = await api(`/api/apps/${encodeURIComponent(name)}/deploy`, { method: 'POST', body: fd });
+    note.textContent = `${d.message} Build ID: ${d.buildId}`;
+    toast('Deployment started successfully');
+  } catch (x) { note.textContent = x.message; toast(x.message, 'error'); }
+  finally { e.target.value = ''; }
+});
+
+/* ---------- Boot ---------- */
 start();
-</script></body></html>
+</script>
+</body>
+</html>
