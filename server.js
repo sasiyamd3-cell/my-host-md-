@@ -9,11 +9,10 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import multer from "multer";
 import unzipper from "unzipper";
-import tar from "tar";
+import { c as tarCreate } from "tar";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 
 const app = express();
@@ -73,37 +72,59 @@ const heroku = axios.create({
   }
 });
 
+const asyncHandler = (fn) => (req, res, next) =>
+  Promise.resolve(fn(req, res, next)).catch(next);
+
 function safeMessage(error) {
-  return error.response?.data?.message || error.response?.data?.error ||
-    error.message || "Request failed";
+  return (
+    error.response?.data?.message ||
+    error.response?.data?.error ||
+    error.message ||
+    "Request failed"
+  );
 }
+
 function sendError(res, error) {
   const status = error.response?.status || error.status || 500;
   res.status(status).json({ success: false, message: safeMessage(error) });
 }
+
 function validEmail(email) {
   return typeof email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 254;
 }
+
 function validAppName(name) {
-  return typeof name === "string" && name.length >= 3 && name.length <= 30 &&
-    /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name);
+  return (
+    typeof name === "string" &&
+    name.length >= 3 &&
+    name.length <= 30 &&
+    /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(name)
+  );
 }
+
 async function audit(req, action, target = "", detail = "") {
   await Audit.create({
-    actorEmail: req.session.user.email,
-    action, target, detail: String(detail).slice(0, 500)
+    actorEmail: req.session?.user?.email || "system",
+    action,
+    target,
+    detail: String(detail).slice(0, 500)
   }).catch(() => {});
 }
+
 function requireAuth(req, res, next) {
-  if (!req.session.user) return res.status(401).json({ success: false, message: "Please log in." });
+  if (!req.session?.user) {
+    return res.status(401).json({ success: false, message: "Please log in." });
+  }
   next();
 }
+
 function requireAdmin(req, res, next) {
-  if (req.session.user?.role !== "admin") {
+  if (req.session?.user?.role !== "admin") {
     return res.status(403).json({ success: false, message: "Admin access required." });
   }
   next();
 }
+
 function sameOrigin(req, res, next) {
   const origin = req.get("origin");
   if (origin) {
@@ -117,34 +138,53 @@ function sameOrigin(req, res, next) {
   }
   next();
 }
+
 async function ownedApp(req, res, next) {
   try {
-    const record = await HostedApp.findOne({ herokuAppName: req.params.appName });
-    if (!record) return res.status(404).json({ success: false, message: "App not found." });
-    if (req.session.user.role !== "admin" &&
-        String(record.owner) !== req.session.user.id) {
+    const appName = String(req.params.appName || "").trim().toLowerCase();
+    if (!validAppName(appName)) {
+      return res.status(400).json({ success: false, message: "Invalid app name." });
+    }
+    const record = await HostedApp.findOne({ herokuAppName: appName });
+    if (!record) {
+      return res.status(404).json({ success: false, message: "App not found." });
+    }
+    if (req.session.user.role !== "admin" && String(record.owner) !== req.session.user.id) {
       return res.status(403).json({ success: false, message: "This app is not assigned to your account." });
     }
     req.hostedApp = record;
     next();
-  } catch (error) { sendError(res, error); }
+  } catch (error) {
+    sendError(res, error);
+  }
 }
 
-app.use(session({
-  name: "sasiya.sid",
-  secret: SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  store: MongoStore.create({ mongoUrl: process.env.MONGODB_URI, collectionName: "sessions" }),
-  cookie: {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 1000 * 60 * 60 * 24
-  }
-}));
+app.use(
+  session({
+    name: "sasiya.sid",
+    secret: SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    store: MongoStore.create({
+      mongoUrl: process.env.MONGODB_URI,
+      collectionName: "sessions"
+    }),
+    cookie: {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 1000 * 60 * 60 * 24
+    }
+  })
+);
 
-const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false });
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: "draft-7",
+  legacyHeaders: false
+});
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_UPLOAD_MB * 1024 * 1024, files: 1 }
@@ -153,8 +193,11 @@ const upload = multer({
 app.get("/", (_req, res) => res.sendFile(path.join(ROOT, "index.html")));
 app.get("/api/health", (_req, res) => res.json({ success: true, service: "SASIYA HOST V2" }));
 
-app.post("/api/login", loginLimiter, sameOrigin, async (req, res) => {
-  try {
+app.post(
+  "/api/login",
+  loginLimiter,
+  sameOrigin,
+  asyncHandler(async (req, res) => {
     const email = String(req.body.email || "").trim().toLowerCase();
     const password = String(req.body.password || "");
     if (!validEmail(email) || password.length < 1 || password.length > 200) {
@@ -172,77 +215,136 @@ app.post("/api/login", loginLimiter, sameOrigin, async (req, res) => {
         res.json({ success: true, user: req.session.user });
       });
     });
-  } catch (error) { sendError(res, error); }
-});
+  })
+);
 
 app.post("/api/logout", requireAuth, sameOrigin, (req, res) => {
   req.session.destroy(() => {
-    res.clearCookie("sasiya.sid", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+    res.clearCookie("sasiya.sid", {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production"
+    });
     res.json({ success: true });
   });
 });
 
-app.get("/api/me", requireAuth, async (req, res) => {
-  const user = await User.findById(req.session.user.id).select("email role appLimit active");
-  if (!user || !user.active) return res.status(401).json({ success: false, message: "Account disabled." });
-  const apps = await HostedApp.find({ owner: user._id }).sort({ createdAt: -1 });
-  res.json({
-    success: true,
-    user: { id: String(user._id), email: user.email, role: user.role, appLimit: user.appLimit },
-    apps: apps.map(a => ({ appName: a.herokuAppName, assignedEmail: a.assignedEmail, createdAt: a.createdAt, lastDeployAt: a.lastDeployAt }))
-  });
-});
+app.get(
+  "/api/me",
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const user = await User.findById(req.session.user.id).select("email role appLimit active");
+    if (!user || !user.active) {
+      return res.status(401).json({ success: false, message: "Account disabled." });
+    }
+    const apps = await HostedApp.find({ owner: user._id }).sort({ createdAt: -1 });
+    res.json({
+      success: true,
+      user: { id: String(user._id), email: user.email, role: user.role, appLimit: user.appLimit },
+      apps: apps.map((a) => ({
+        appName: a.herokuAppName,
+        assignedEmail: a.assignedEmail,
+        createdAt: a.createdAt,
+        lastDeployAt: a.lastDeployAt
+      }))
+    });
+  })
+);
 
 // Admin: create customer accounts.
-app.post("/api/admin/users", requireAuth, requireAdmin, sameOrigin, async (req, res) => {
-  try {
+app.post(
+  "/api/admin/users",
+  requireAuth,
+  requireAdmin,
+  sameOrigin,
+  asyncHandler(async (req, res) => {
     const email = String(req.body.email || "").trim().toLowerCase();
     const password = String(req.body.password || "");
     const appLimit = Number(req.body.appLimit ?? 1);
     if (!validEmail(email)) return res.status(400).json({ success: false, message: "Invalid email." });
-    if (password.length < 10 || password.length > 200) return res.status(400).json({ success: false, message: "Password must be at least 10 characters." });
-    if (!Number.isInteger(appLimit) || appLimit < 0 || appLimit > 100) return res.status(400).json({ success: false, message: "App limit must be between 0 and 100." });
-    if (await User.exists({ email })) return res.status(409).json({ success: false, message: "Email already exists." });
-    const user = await User.create({ email, passwordHash: await bcrypt.hash(password, 12), appLimit, role: "customer" });
+    if (password.length < 10 || password.length > 200) {
+      return res.status(400).json({ success: false, message: "Password must be at least 10 characters." });
+    }
+    if (!Number.isInteger(appLimit) || appLimit < 0 || appLimit > 100) {
+      return res.status(400).json({ success: false, message: "App limit must be between 0 and 100." });
+    }
+    if (await User.exists({ email })) {
+      return res.status(409).json({ success: false, message: "Email already exists." });
+    }
+    const user = await User.create({
+      email,
+      passwordHash: await bcrypt.hash(password, 12),
+      appLimit,
+      role: "customer"
+    });
     await audit(req, "CREATE_CUSTOMER", email, `appLimit=${appLimit}`);
     res.status(201).json({ success: true, user: { id: String(user._id), email, appLimit } });
-  } catch (error) { sendError(res, error); }
-});
+  })
+);
 
-app.get("/api/admin/users", requireAuth, requireAdmin, async (_req, res) => {
-  const users = await User.find({ role: "customer" }).select("email appLimit active createdAt").sort({ createdAt: -1 }).lean();
-  const counts = await HostedApp.aggregate([{ $group: { _id: "$owner", count: { $sum: 1 } } }]);
-  const countMap = new Map(counts.map(x => [String(x._id), x.count]));
-  res.json({ success: true, users: users.map(u => ({
-    id: String(u._id), email: u.email, appLimit: u.appLimit,
-    appCount: countMap.get(String(u._id)) || 0, active: u.active, createdAt: u.createdAt
-  })) });
-});
+app.get(
+  "/api/admin/users",
+  requireAuth,
+  requireAdmin,
+  asyncHandler(async (_req, res) => {
+    const users = await User.find({ role: "customer" })
+      .select("email appLimit active createdAt")
+      .sort({ createdAt: -1 })
+      .lean();
+    const counts = await HostedApp.aggregate([{ $group: { _id: "$owner", count: { $sum: 1 } } }]);
+    const countMap = new Map(counts.map((x) => [String(x._id), x.count]));
+    res.json({
+      success: true,
+      users: users.map((u) => ({
+        id: String(u._id),
+        email: u.email,
+        appLimit: u.appLimit,
+        appCount: countMap.get(String(u._id)) || 0,
+        active: u.active,
+        createdAt: u.createdAt
+      }))
+    });
+  })
+);
 
-app.patch("/api/admin/users/:id", requireAuth, requireAdmin, sameOrigin, async (req, res) => {
-  try {
+app.patch(
+  "/api/admin/users/:id",
+  requireAuth,
+  requireAdmin,
+  sameOrigin,
+  asyncHandler(async (req, res) => {
     const update = {};
     if (req.body.appLimit !== undefined) {
       const n = Number(req.body.appLimit);
-      if (!Number.isInteger(n) || n < 0 || n > 100) return res.status(400).json({ success: false, message: "App limit must be 0–100." });
+      if (!Number.isInteger(n) || n < 0 || n > 100) {
+        return res.status(400).json({ success: false, message: "App limit must be 0–100." });
+      }
       update.appLimit = n;
     }
     if (req.body.active !== undefined) update.active = Boolean(req.body.active);
     if (req.body.password !== undefined) {
       const p = String(req.body.password);
-      if (p.length < 10 || p.length > 200) return res.status(400).json({ success: false, message: "New password must be at least 10 characters." });
+      if (p.length < 10 || p.length > 200) {
+        return res.status(400).json({ success: false, message: "New password must be at least 10 characters." });
+      }
       update.passwordHash = await bcrypt.hash(p, 12);
     }
-    const user = await User.findOneAndUpdate({ _id: req.params.id, role: "customer" }, update, { new: true }).select("email appLimit active");
+    const user = await User.findOneAndUpdate({ _id: req.params.id, role: "customer" }, update, { new: true }).select(
+      "email appLimit active"
+    );
     if (!user) return res.status(404).json({ success: false, message: "Customer not found." });
     await audit(req, "UPDATE_CUSTOMER", user.email, JSON.stringify(Object.keys(update)));
     res.json({ success: true, user });
-  } catch (error) { sendError(res, error); }
-});
+  })
+);
 
 // Admin: create a real Heroku app and assign it to a customer by email.
-app.post("/api/admin/apps", requireAuth, requireAdmin, sameOrigin, async (req, res) => {
-  try {
+app.post(
+  "/api/admin/apps",
+  requireAuth,
+  requireAdmin,
+  sameOrigin,
+  asyncHandler(async (req, res) => {
     const email = String(req.body.email || "").trim().toLowerCase();
     const name = String(req.body.name || "").trim().toLowerCase();
     const region = req.body.region || "us";
@@ -250,57 +352,96 @@ app.post("/api/admin/apps", requireAuth, requireAdmin, sameOrigin, async (req, r
       return res.status(400).json({ success: false, message: "Check customer email, app name and region." });
     }
     const owner = await User.findOne({ email, role: "customer", active: true });
-    if (!owner) return res.status(404).json({ success: false, message: "Active customer account not found for this email." });
+    if (!owner) {
+      return res.status(404).json({ success: false, message: "Active customer account not found for this email." });
+    }
     const count = await HostedApp.countDocuments({ owner: owner._id });
-    if (count >= owner.appLimit) return res.status(409).json({ success: false, message: "Customer has reached their app limit. Increase the limit first." });
-    if (await HostedApp.exists({ herokuAppName: name })) return res.status(409).json({ success: false, message: "This app is already registered in the panel." });
+    if (count >= owner.appLimit) {
+      return res.status(409).json({ success: false, message: "Customer has reached their app limit. Increase the limit first." });
+    }
+    if (await HostedApp.exists({ herokuAppName: name })) {
+      return res.status(409).json({ success: false, message: "This app is already registered in the panel." });
+    }
     const { data } = await heroku.post("/apps", { name, region });
     const record = await HostedApp.create({
-      herokuAppId: data.id, herokuAppName: data.name,
-      owner: owner._id, assignedEmail: owner.email
+      herokuAppId: data.id,
+      herokuAppName: data.name,
+      owner: owner._id,
+      assignedEmail: owner.email
     });
     await audit(req, "CREATE_AND_ASSIGN_APP", name, email);
-    res.status(201).json({ success: true, app: { appName: record.herokuAppName, assignedEmail: email, webUrl: data.web_url } });
-  } catch (error) { sendError(res, error); }
-});
+    res.status(201).json({
+      success: true,
+      app: { appName: record.herokuAppName, assignedEmail: email, webUrl: data.web_url }
+    });
+  })
+);
 
-app.get("/api/admin/apps", requireAuth, requireAdmin, async (_req, res) => {
-  const apps = await HostedApp.find().populate("owner", "email").sort({ createdAt: -1 }).lean();
-  res.json({ success: true, apps: apps.map(a => ({
-    appName: a.herokuAppName, assignedEmail: a.owner?.email || a.assignedEmail,
-    createdAt: a.createdAt, lastDeployAt: a.lastDeployAt
-  })) });
-});
+app.get(
+  "/api/admin/apps",
+  requireAuth,
+  requireAdmin,
+  asyncHandler(async (_req, res) => {
+    const apps = await HostedApp.find().populate("owner", "email").sort({ createdAt: -1 }).lean();
+    res.json({
+      success: true,
+      apps: apps.map((a) => ({
+        appName: a.herokuAppName,
+        assignedEmail: a.owner?.email || a.assignedEmail,
+        createdAt: a.createdAt,
+        lastDeployAt: a.lastDeployAt
+      }))
+    });
+  })
+);
 
-app.delete("/api/admin/apps/:appName", requireAuth, requireAdmin, sameOrigin, async (req, res) => {
-  try {
-    if (!validAppName(req.params.appName)) return res.status(400).json({ success: false, message: "Invalid app name." });
-    const record = await HostedApp.findOne({ herokuAppName: req.params.appName });
+app.delete(
+  "/api/admin/apps/:appName",
+  requireAuth,
+  requireAdmin,
+  sameOrigin,
+  asyncHandler(async (req, res) => {
+    const appName = String(req.params.appName || "").trim().toLowerCase();
+    if (!validAppName(appName)) return res.status(400).json({ success: false, message: "Invalid app name." });
+    const record = await HostedApp.findOne({ herokuAppName: appName });
     if (!record) return res.status(404).json({ success: false, message: "App not found in panel." });
     await heroku.delete(`/apps/${encodeURIComponent(record.herokuAppName)}`);
     await HostedApp.deleteOne({ _id: record._id });
     await audit(req, "DELETE_APP", record.herokuAppName, record.assignedEmail);
     res.json({ success: true });
-  } catch (error) { sendError(res, error); }
-});
+  })
+);
 
 // Customer and admin: app information, always checked against assignment.
-app.get("/api/apps/:appName", requireAuth, ownedApp, async (req, res) => {
-  try {
+app.get(
+  "/api/apps/:appName",
+  requireAuth,
+  ownedApp,
+  asyncHandler(async (req, res) => {
     const { data } = await heroku.get(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}`);
-    res.json({ success: true, app: {
-      name: data.name, state: data.state, webUrl: data.web_url,
-      region: data.region?.name || data.region, createdAt: data.created_at
-    } });
-  } catch (error) { sendError(res, error); }
-});
+    res.json({
+      success: true,
+      app: {
+        name: data.name,
+        state: data.state,
+        webUrl: data.web_url,
+        region: data.region?.name || data.region,
+        createdAt: data.created_at
+      }
+    });
+  })
+);
 
 // Runtime logs: request a finite log session, then fetch the returned stream URL.
-app.get("/api/apps/:appName/logs", requireAuth, ownedApp, async (req, res) => {
-  try {
+app.get(
+  "/api/apps/:appName/logs",
+  requireAuth,
+  ownedApp,
+  asyncHandler(async (req, res) => {
     const lines = Math.min(Math.max(Number(req.query.lines || 100), 10), 200);
     const { data } = await heroku.post(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/log-sessions`, {
-      lines, tail: false
+      lines,
+      tail: false
     });
     const logUrl = new URL(data.logplex_url);
     if (logUrl.protocol !== "https:" || !logUrl.hostname.endsWith("heroku.com")) {
@@ -310,76 +451,116 @@ app.get("/api/apps/:appName/logs", requireAuth, ownedApp, async (req, res) => {
     if (!response.ok) throw new Error(`Log stream returned ${response.status}`);
     const logs = await response.text();
     res.json({ success: true, logs: logs.slice(-100000) });
-  } catch (error) { sendError(res, error); }
-});
+  })
+);
 
 // Deploy ZIP using Heroku Sources + Build API.
-app.post("/api/apps/:appName/deploy", requireAuth, sameOrigin, ownedApp, upload.single("file"), async (req, res) => {
-  let tempDir;
-  try {
-    if (!req.file) return res.status(400).json({ success: false, message: "Choose a ZIP file." });
-    if (!req.file.originalname.toLowerCase().endsWith(".zip")) return res.status(400).json({ success: false, message: "Only .zip files are accepted." });
-    const directory = await unzipper.Open.buffer(req.file.buffer);
-    if (directory.files.length > 2000) return res.status(400).json({ success: false, message: "ZIP contains too many files." });
-    let totalSize = 0;
-    for (const entry of directory.files) {
-      const p = entry.path.replace(/\\/g, "/");
-      if (p.startsWith("/") || p.split("/").some(part => part === "..") || p.includes("\0")) {
-        return res.status(400).json({ success: false, message: "Unsafe ZIP path detected." });
+app.post(
+  "/api/apps/:appName/deploy",
+  requireAuth,
+  sameOrigin,
+  ownedApp,
+  upload.single("file"),
+  asyncHandler(async (req, res) => {
+    let tempDir;
+    try {
+      if (!req.file) return res.status(400).json({ success: false, message: "Choose a ZIP file." });
+      if (!req.file.originalname.toLowerCase().endsWith(".zip")) {
+        return res.status(400).json({ success: false, message: "Only .zip files are accepted." });
       }
-      totalSize += Number(entry.uncompressedSize || 0);
-      if (totalSize > 200 * 1024 * 1024) return res.status(400).json({ success: false, message: "Uncompressed ZIP is too large (200 MB max)." });
-    }
-    if (!directory.files.some(f => f.path === "package.json" && f.type === "File")) {
-      return res.status(400).json({ success: false, message: "ZIP must contain package.json in its root (Node.js app)." });
-    }
-    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "sasiya-deploy-"));
-    const extractDir = path.join(tempDir, "source");
-    await fs.mkdir(extractDir);
-    await directory.extract({ path: extractDir, concurrency: 5 });
-    const packageJson = JSON.parse(await fs.readFile(path.join(extractDir, "package.json"), "utf8"));
-    if (!packageJson.scripts?.start) {
-      return res.status(400).json({ success: false, message: "package.json must define a start script." });
-    }
-    const archive = path.join(tempDir, "source.tgz");
-    await tar.c({ gzip: true, file: archive, cwd: extractDir }, ["."]);
-    const archiveBuffer = await fs.readFile(archive);
+      const directory = await unzipper.Open.buffer(req.file.buffer);
+      if (directory.files.length > 2000) {
+        return res.status(400).json({ success: false, message: "ZIP contains too many files." });
+      }
+      let totalSize = 0;
+      const resolvedRoot = path.resolve(os.tmpdir());
+      for (const entry of directory.files) {
+        if (entry.type === "SymbolicLink") {
+          return res.status(400).json({ success: false, message: "Symlinks are not allowed inside ZIP." });
+        }
+        const p = entry.path.replace(/\\/g, "/");
+        if (p.startsWith("/") || p.split("/").some((part) => part === "..") || p.includes("\0")) {
+          return res.status(400).json({ success: false, message: "Unsafe ZIP path detected." });
+        }
+        const checkPath = path.resolve(resolvedRoot, p);
+        if (!checkPath.startsWith(resolvedRoot + path.sep) && checkPath !== resolvedRoot) {
+          return res.status(400).json({ success: false, message: "ZIP path traversal blocked." });
+        }
+        totalSize += Number(entry.uncompressedSize || 0);
+        if (totalSize > 200 * 1024 * 1024) {
+          return res.status(400).json({ success: false, message: "Uncompressed ZIP is too large (200 MB max)." });
+        }
+      }
+      if (!directory.files.some((f) => f.path === "package.json" && f.type === "File")) {
+        return res.status(400).json({ success: false, message: "ZIP must contain package.json in its root (Node.js app)." });
+      }
+      tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "sasiya-deploy-"));
+      const extractDir = path.join(tempDir, "source");
+      await fs.mkdir(extractDir);
+      await directory.extract({ path: extractDir, concurrency: 5 });
 
-    const source = await heroku.post(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/sources`);
-    const putUrl = new URL(source.data.source_blob.put_url);
-    if (putUrl.protocol !== "https:") throw new Error("Heroku returned an invalid source upload URL.");
-    const putResponse = await fetch(putUrl, {
-      method: "PUT",
-      headers: { "Content-Type": "application/octet-stream" },
-      body: archiveBuffer,
-      signal: AbortSignal.timeout(120000)
-    });
-    if (!putResponse.ok) throw new Error(`Source upload failed (${putResponse.status}).`);
+      const packageJson = JSON.parse(await fs.readFile(path.join(extractDir, "package.json"), "utf8"));
+      if (!packageJson.scripts?.start) {
+        return res.status(400).json({ success: false, message: "package.json must define a start script." });
+      }
 
-    const build = await heroku.post(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/builds`, {
-      source_blob: { url: source.data.source_blob.get_url }
-    });
-    req.hostedApp.lastDeployAt = new Date();
-    await req.hostedApp.save();
-    await audit(req, "DEPLOY_APP", req.hostedApp.herokuAppName, `build=${build.data.id}`);
-    res.status(202).json({
-      success: true,
-      message: "Build started on Heroku.",
-      buildId: build.data.id,
-      status: build.data.status,
-      outputUrl: build.data.output_stream_url || null
-    });
-  } catch (error) {
-    sendError(res, error);
-  } finally {
-    if (tempDir) await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
-  }
-});
+      const archive = path.join(tempDir, "source.tgz");
+      await tarCreate(
+        {
+          gzip: true,
+          file: archive,
+          cwd: extractDir,
+          filter: (p) => !p.includes("node_modules") && !p.includes(".git")
+        },
+        ["."]
+      );
+      const archiveBuffer = await fs.readFile(archive);
+
+      const source = await heroku.post(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/sources`);
+      const putUrl = new URL(source.data.source_blob.put_url);
+      if (putUrl.protocol !== "https:") {
+        throw new Error("Heroku returned an invalid source upload URL.");
+      }
+      const putResponse = await fetch(putUrl, {
+        method: "PUT",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: archiveBuffer,
+        signal: AbortSignal.timeout(120000)
+      });
+      if (!putResponse.ok) {
+        throw new Error(`Source upload failed (${putResponse.status}).`);
+      }
+
+      const build = await heroku.post(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/builds`, {
+        source_blob: { url: source.data.source_blob.get_url }
+      });
+      req.hostedApp.lastDeployAt = new Date();
+      await req.hostedApp.save();
+      await audit(req, "DEPLOY_APP", req.hostedApp.herokuAppName, `build=${build.data.id}`);
+      res.status(202).json({
+        success: true,
+        message: "Build started on Heroku.",
+        buildId: build.data.id,
+        status: build.data.status,
+        outputUrl: build.data.output_stream_url || null
+      });
+    } catch (error) {
+      sendError(res, error);
+    } finally {
+      if (tempDir) await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+    }
+  })
+);
 
 // Build output can be checked from the returned Heroku build ID.
-app.get("/api/apps/:appName/builds/:buildId", requireAuth, ownedApp, async (req, res) => {
-  try {
-    const { data } = await heroku.get(`/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/builds/${encodeURIComponent(req.params.buildId)}`);
+app.get(
+  "/api/apps/:appName/builds/:buildId",
+  requireAuth,
+  ownedApp,
+  asyncHandler(async (req, res) => {
+    const { data } = await heroku.get(
+      `/apps/${encodeURIComponent(req.hostedApp.herokuAppName)}/builds/${encodeURIComponent(req.params.buildId)}`
+    );
     let output = "";
     if (data.output_stream_url) {
       const u = new URL(data.output_stream_url);
@@ -389,17 +570,25 @@ app.get("/api/apps/:appName/builds/:buildId", requireAuth, ownedApp, async (req,
       }
     }
     res.json({ success: true, status: data.status, output });
-  } catch (error) { sendError(res, error); }
-});
+  })
+);
 
-app.get("/api/admin/audit", requireAuth, requireAdmin, async (_req, res) => {
-  const logs = await Audit.find().sort({ createdAt: -1 }).limit(100).lean();
-  res.json({ success: true, logs });
-});
+app.get(
+  "/api/admin/audit",
+  requireAuth,
+  requireAdmin,
+  asyncHandler(async (_req, res) => {
+    const logs = await Audit.find().sort({ createdAt: -1 }).limit(100).lean();
+    res.json({ success: true, logs });
+  })
+);
 
 app.use((error, _req, res, _next) => {
   if (error instanceof multer.MulterError) {
-    return res.status(400).json({ success: false, message: error.code === "LIMIT_FILE_SIZE" ? `ZIP exceeds ${MAX_UPLOAD_MB} MB.` : error.message });
+    return res.status(400).json({
+      success: false,
+      message: error.code === "LIMIT_FILE_SIZE" ? `ZIP exceeds ${MAX_UPLOAD_MB} MB.` : error.message
+    });
   }
   console.error(error);
   res.status(500).json({ success: false, message: "Internal server error." });
