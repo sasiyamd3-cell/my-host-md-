@@ -19,9 +19,9 @@ const PORT = Number(process.env.PORT || 3000);
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const SESSION_SECRET = process.env.SESSION_SECRET || "";
 
-// Hardcoded GitHub OAuth & App URL
+// GitHub OAuth & App URL
 const GITHUB_CLIENT_ID = "Ov23li9thdgq9rpiRGkj";
-const GITHUB_CLIENT_SECRET = process.env.GITHUB_CLIENT_SECRET || "YOUR_GITHUB_CLIENT_SECRET";
+const GITHUB_CLIENT_SECRET = process.env.GITHUB_CLIENT_SECRET || "fc2b368c703a481b917c6bb22e27c463178b3db7";
 const APP_BASE_URL = "https://my-2-4e3500679bf4.herokuapp.com";
 
 if (!process.env.MONGODB_URI || !process.env.HEROKU_API_KEY || SESSION_SECRET.length < 32) {
@@ -216,7 +216,6 @@ async function removeHeavyDirs(rootDir) {
   }
 }
 
-// Push uploaded files directly to a GitHub repository
 async function uploadFilesToGithubRepo({ token, repoFull, branch, files }) {
   if (!token) throw new Error("Connect your GitHub account first.");
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repoFull)) {
@@ -279,7 +278,6 @@ async function uploadFilesToGithubRepo({ token, repoFull, branch, files }) {
   return results;
 }
 
-// Download GitHub repo archive, pack clean tar.gz, upload to Heroku & trigger build
 async function deployGithubRepoToHeroku(hostedAppRecord, token = "", actorEmail = "system") {
   const repoFull = hostedAppRecord.githubRepo;
   const branch = hostedAppRecord.githubBranch || "main";
@@ -491,10 +489,9 @@ app.get(
   })
 );
 
-// GitHub OAuth Connect button flow
 app.get("/api/github/connect", requireAuth, (req, res) => {
-  if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET || GITHUB_CLIENT_SECRET === "YOUR_GITHUB_CLIENT_SECRET") {
-    return res.status(500).send("Set GITHUB_CLIENT_SECRET in server.js or environment variables.");
+  if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET) {
+    return res.status(500).send("Missing GitHub OAuth credentials.");
   }
   const state = crypto.randomBytes(20).toString("hex");
   const returnApp = validAppName(String(req.query.app || "")) ? String(req.query.app) : "";
@@ -608,7 +605,6 @@ app.get(
   })
 );
 
-// Upload files to selected GitHub repo (and optionally deploy right away)
 app.post(
   "/api/apps/:appName/github/upload",
   requireAuth,
@@ -683,7 +679,6 @@ app.post(
   })
 );
 
-// Admin routes
 app.post(
   "/api/admin/users",
   requireAuth,
