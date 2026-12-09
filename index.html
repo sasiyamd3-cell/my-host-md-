@@ -116,7 +116,7 @@ input,select,textarea{
   border-radius:var(--radius-sm);color:#fff;padding:0 13px;outline:none;transition:.18s;
 }
 input,select{height:44px}
-textarea{padding:11px 13px;min-height:110px;resize:vertical;font-family:ui-monospace,'SF Mono',monospace;font-size:12px}
+textarea{padding:11px 13px;min-height:100px;resize:vertical;font-family:ui-monospace,'SF Mono',monospace;font-size:12px}
 input:hover,select:hover,textarea:hover{border-color:#ffffff22}
 input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
 input::placeholder,textarea::placeholder{color:var(--muted-2)}
@@ -150,7 +150,6 @@ input::placeholder,textarea::placeholder{color:var(--muted-2)}
 .dot.pulse{animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-/* ============ CARDS ============ */
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .app-card{
   background:linear-gradient(160deg,var(--panel-2),#131322);
@@ -164,10 +163,9 @@ input::placeholder,textarea::placeholder{color:var(--muted-2)}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap}
 .toolbar .btn{flex:1}
 
-/* ============ TABS INSIDE APP DETAIL ============ */
 .tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
 .tab-btn{
-  padding:9px 14px;border-radius:var(--radius-sm);font-size:12.5px;font-weight:700;
+  padding:9px 13px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;
   color:var(--muted);background:#ffffff06;border:1px solid transparent;transition:.18s;
 }
 .tab-btn:hover{color:#fff;background:#ffffff0c}
@@ -177,15 +175,14 @@ input::placeholder,textarea::placeholder{color:var(--muted-2)}
 .env-row input{height:38px;font-size:12px;font-family:ui-monospace,'SF Mono',monospace}
 
 .dropzone{
-  border:2px dashed #a98aff40;border-radius:var(--radius);padding:28px;text-align:center;
+  border:2px dashed #a98aff40;border-radius:var(--radius);padding:24px;text-align:center;
   background:#7c5cff08;transition:.2s;cursor:pointer;
 }
 .dropzone:hover{border-color:var(--purple);background:#7c5cff14}
 
-/* ============ TABLE ============ */
 .table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;min-width:560px}
-td,th{text-align:left;padding:13px 14px;font-size:12.5px;border-bottom:1px solid var(--line)}
+td,th{text-align:left;padding:12px 14px;font-size:12.5px;border-bottom:1px solid var(--line)}
 th{color:var(--muted);font-size:10px;letter-spacing:1.2px;font-weight:700;text-transform:uppercase;background:#ffffff04}
 tr:last-child td{border-bottom:0}
 tbody tr:hover{background:#ffffff04}
@@ -193,14 +190,12 @@ tbody tr:hover{background:#ffffff04}
 .cell-limit input{width:72px;height:34px;padding:0 8px;font-size:12px}
 .row-actions{display:flex;gap:6px;flex-wrap:wrap}
 
-/* ============ LOGS ============ */
 pre{
   white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;
   background:#080811;border:1px solid var(--line);padding:14px;border-radius:var(--radius-sm);
   color:#c8c4dd;font:12px/1.7 ui-monospace,'SF Mono',monospace;
 }
 
-/* ============ LOGIN ============ */
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
 .login-card{
   width:100%;max-width:420px;background:linear-gradient(160deg,var(--panel),#0d0d1a);
@@ -213,7 +208,6 @@ pre{
 .login-card h1{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
 .login-card .sub{color:var(--muted);font-size:13px;margin-bottom:24px}
 
-/* ============ TOAST ============ */
 .toast-wrap{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:100;pointer-events:none}
 .toast{
   background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;
@@ -254,7 +248,6 @@ pre{
 </head>
 <body>
 
-<!-- ============ LOGIN VIEW ============ -->
 <div id="loginView" class="login-wrap">
   <div class="login-card">
     <div class="login-brand">
@@ -277,7 +270,6 @@ pre{
   </div>
 </div>
 
-<!-- ============ APP SHELL ============ -->
 <div id="appView" class="app-shell hidden">
   <div class="overlay" id="overlay"></div>
 
@@ -341,58 +333,27 @@ pre{
       <div class="page-head">
         <p class="eyebrow">CONTROL CENTER</p>
         <h1 id="welcomeTitle">Dashboard</h1>
-        <p>Create apps, open an app panel to check RAM, upload ZIPs, configure ENV variables, SSL, and logs.</p>
+        <p>Create apps, open an app panel to check RAM, connect GitHub, upload ZIPs, view Heroku DNS, SSL, ENV & Logs.</p>
       </div>
 
       <div id="adminDashboard" class="hidden">
         <div class="grid-2">
           <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2>Create customer</h2>
-                <div class="sub">Add a customer account & app slot limit</div>
-              </div>
-            </div>
+            <div class="panel-head"><div><h2>Create customer</h2><div class="sub">Add a customer account & app slot limit</div></div></div>
             <form id="createUserForm">
-              <div class="field">
-                <label>Customer email</label>
-                <input id="newEmail" type="email" placeholder="customer@example.com" required>
-              </div>
-              <div class="field">
-                <label>Temporary password</label>
-                <input id="newPassword" type="text" minlength="1" placeholder="Enter password" required>
-              </div>
-              <div class="field">
-                <label>App limit</label>
-                <input id="newLimit" type="number" min="0" max="100" value="1" required>
-              </div>
+              <div class="field"><label>Customer email</label><input id="newEmail" type="email" placeholder="customer@example.com" required></div>
+              <div class="field"><label>Temporary password</label><input id="newPassword" type="text" minlength="1" placeholder="Enter password" required></div>
+              <div class="field"><label>App limit</label><input id="newLimit" type="number" min="0" max="100" value="1" required></div>
               <button class="btn btn-primary btn-block">＋ Create customer</button>
             </form>
           </div>
 
           <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2>Create & assign app</h2>
-                <div class="sub">Create a Heroku app for a customer</div>
-              </div>
-            </div>
+            <div class="panel-head"><div><h2>Create & assign app</h2><div class="sub">Create a Heroku app for a customer</div></div></div>
             <form id="createAppForm">
-              <div class="field">
-                <label>Customer email</label>
-                <input id="assignEmail" type="email" placeholder="customer@example.com" required>
-              </div>
-              <div class="field">
-                <label>Heroku app name</label>
-                <input id="appName" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" minlength="3" maxlength="30" placeholder="customer-bot-01" required>
-              </div>
-              <div class="field">
-                <label>Region</label>
-                <select id="appRegion">
-                  <option value="us">United States</option>
-                  <option value="eu">Europe</option>
-                </select>
-              </div>
+              <div class="field"><label>Customer email</label><input id="assignEmail" type="email" placeholder="customer@example.com" required></div>
+              <div class="field"><label>Heroku app name</label><input id="appName" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" minlength="3" maxlength="30" placeholder="customer-bot-01" required></div>
+              <div class="field"><label>Region</label><select id="appRegion"><option value="us">United States</option><option value="eu">Europe</option></select></div>
               <button class="btn btn-primary btn-block">Create on Heroku & assign</button>
             </form>
           </div>
@@ -400,10 +361,7 @@ pre{
 
         <div class="panel">
           <div class="panel-head">
-            <div>
-              <h2>Recent applications</h2>
-              <div class="sub">Click any app to open its management panel</div>
-            </div>
+            <div><h2>Recent applications</h2><div class="sub">Click any app to open its management panel</div></div>
             <a class="btn btn-secondary btn-sm" data-view="apps">View all →</a>
           </div>
           <div id="dashboardApps" class="cards"></div>
@@ -414,55 +372,36 @@ pre{
         <div class="grid-2">
           <div class="panel">
             <div class="panel-head">
-              <div>
-                <p class="eyebrow" style="margin-bottom:6px">YOUR HOSTING ACCOUNT</p>
-                <h2 style="margin:0">Slot allowance</h2>
-              </div>
+              <div><p class="eyebrow" style="margin-bottom:6px">YOUR HOSTING ACCOUNT</p><h2 style="margin:0">Slot allowance</h2></div>
               <span id="quota" class="pill purple"></span>
             </div>
             <p style="font-size:12px;color:var(--muted)">
-              Create apps with your own custom name up to your assigned app limit. Click any app card below to open its RAM, ZIP Deploy, ENV, SSL & Logs dashboard.
+              Create apps with your own custom name up to your assigned app limit. Open an app to connect GitHub, deploy ZIPs, check RAM, get Heroku DNS/CNAME, configure SSL & ENV.
             </p>
           </div>
 
           <div class="panel">
-            <div class="panel-head">
-              <div>
-                <h2>Create new app</h2>
-                <div class="sub">Enter a custom name within your limit</div>
-              </div>
-            </div>
+            <div class="panel-head"><div><h2>Create new app</h2><div class="sub">Enter a custom name within your limit</div></div></div>
             <form id="customerCreateAppForm">
               <div class="field">
                 <label>App name</label>
                 <input id="custAppName" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" minlength="3" maxlength="30" placeholder="my-custom-app" required>
                 <div class="hint">3–30 lowercase letters, numbers, or dashes</div>
               </div>
-              <div class="field">
-                <label>Region</label>
-                <select id="custAppRegion">
-                  <option value="us">United States</option>
-                  <option value="eu">Europe</option>
-                </select>
-              </div>
+              <div class="field"><label>Region</label><select id="custAppRegion"><option value="us">United States</option><option value="eu">Europe</option></select></div>
               <button class="btn btn-primary btn-block">＋ Create App</button>
             </form>
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-head">
-            <div>
-              <h2>Your applications</h2>
-              <div class="sub">Click "Open App Panel" to manage RAM, ZIP, ENV, SSL & Logs</div>
-            </div>
-          </div>
+          <div class="panel-head"><div><h2>Your applications</h2><div class="sub">Click "Open App Panel" to manage</div></div></div>
           <div id="customerApps" class="cards"></div>
         </div>
       </div>
     </section>
 
-    <!-- ============ DEDICATED APP DETAIL VIEW (APP එක ඇතුළත) ============ -->
+    <!-- ============ DEDICATED APP DETAIL VIEW ============ -->
     <section id="view-appdetail" class="view hidden">
       <div class="page-head" style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">
         <div>
@@ -477,7 +416,6 @@ pre{
         </div>
       </div>
 
-      <!-- RAM & Dyno Stats -->
       <div class="stats-grid">
         <div class="stat-box">
           <div class="s-label">RAM Allocation</div>
@@ -490,25 +428,19 @@ pre{
           <div class="s-sub" id="detailDynoCount">Active Dynos: —</div>
         </div>
         <div class="stat-box">
-          <div class="s-label">Region & Stack</div>
-          <div class="s-val" id="detailRegion">—</div>
-          <div class="s-sub" id="detailStack">—</div>
+          <div class="s-label">SSL Mode</div>
+          <div class="s-val" style="font-size:15px" id="detailSslMode">Auto (HTTPS)</div>
+          <div class="s-sub" id="detailSslSub">*.herokuapp.com TLS</div>
         </div>
         <div class="stat-box">
-          <div class="s-label">Last Deploy</div>
-          <div class="s-val" style="font-size:14px" id="detailLastDeploy">—</div>
-          <div class="s-sub">Heroku Build</div>
+          <div class="s-label">GitHub Link</div>
+          <div class="s-val" style="font-size:14px" id="detailGhStatus">Not connected</div>
+          <div class="s-sub" id="detailLastDeploy">Last Deploy: —</div>
         </div>
       </div>
 
-      <!-- Running Processes (Dyno RAM breakdown) -->
       <div class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Dyno & RAM Breakdown</h2>
-            <div class="sub">Active web/worker dynos and allocated memory</div>
-          </div>
-        </div>
+        <div class="panel-head"><div><h2>Dyno & RAM Breakdown</h2><div class="sub">Active processes and allocated RAM</div></div></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Process</th><th>Dyno Type</th><th>RAM</th><th>Qty</th><th>State</th><th>Command</th></tr></thead>
@@ -517,17 +449,44 @@ pre{
         </div>
       </div>
 
-      <!-- App Management Tabs -->
       <div class="panel">
         <div class="tabs" id="detailTabs">
-          <button class="tab-btn active" data-tab="deploy">📦 Deploy ZIP</button>
+          <button class="tab-btn active" data-tab="github">🐙 GitHub Connect</button>
+          <button class="tab-btn" data-tab="deploy">📦 Deploy ZIP</button>
+          <button class="tab-btn" data-tab="dns">🌐 Heroku DNS</button>
           <button class="tab-btn" data-tab="env">⚙️ ENV Variables</button>
-          <button class="tab-btn" data-tab="ssl">🔒 SSL Certificate</button>
+          <button class="tab-btn" data-tab="ssl">🔒 SSL</button>
           <button class="tab-btn" data-tab="logs">📜 Live Logs</button>
         </div>
 
-        <!-- TAB 1: DEPLOY ZIP -->
-        <div id="tab-deploy" class="tab-pane">
+        <!-- TAB: GITHUB -->
+        <div id="tab-github" class="tab-pane">
+          <form id="githubConnectForm">
+            <div class="grid-2">
+              <div class="field">
+                <label>GitHub Repository (owner/repo)</label>
+                <input id="ghRepo" placeholder="sasiya/my-bot" required>
+                <div class="hint">Example: <code>sasiya/miyora-bot</code> or full GitHub URL</div>
+              </div>
+              <div class="field">
+                <label>Branch</label>
+                <input id="ghBranch" value="main" placeholder="main" required>
+              </div>
+            </div>
+            <div class="field">
+              <label>GitHub Personal Access Token (Optional for public repos)</label>
+              <input id="ghToken" type="password" placeholder="ghp_xxxxxxxxxxxx (leave empty for public repo)">
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap">
+              <button type="submit" class="btn btn-secondary">Save GitHub Connection</button>
+              <button type="button" class="btn btn-primary" id="deployGithubBtn">🚀 Deploy from GitHub Now</button>
+            </div>
+          </form>
+          <p id="ghDeployStatus" style="font-size:12px;color:var(--purple);margin-top:12px"></p>
+        </div>
+
+        <!-- TAB: DEPLOY ZIP -->
+        <div id="tab-deploy" class="tab-pane hidden">
           <div class="dropzone" id="zipDropzone">
             <h3 style="margin-bottom:6px">Upload Node.js Project (.zip)</h3>
             <p style="font-size:12px;color:var(--muted);margin-bottom:14px">Must include <code>package.json</code> with a <code>start</code> script at the ZIP root.</p>
@@ -538,13 +497,27 @@ pre{
           <pre id="detailBuildOutput" class="hidden" style="margin-top:12px"></pre>
         </div>
 
-        <!-- TAB 2: ENV VARIABLES -->
+        <!-- TAB: HEROKU DNS -->
+        <div id="tab-dns" class="tab-pane hidden">
+          <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+            Heroku gives a <strong>DNS Target (CNAME)</strong> for each domain. Point your custom domain's DNS <code>CNAME</code> record to the Heroku DNS target below.
+          </p>
+          <form id="addDomainForm" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
+            <input id="newDomainInput" placeholder="bot.yourdomain.com" style="flex:1;min-width:220px" required>
+            <button type="submit" class="btn btn-primary">＋ Add Custom Domain</button>
+          </form>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Domain</th><th>Type</th><th>Heroku DNS Target (CNAME)</th></tr></thead>
+              <tbody id="detailDomainsBody"><tr><td colspan="3">Loading DNS records…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB: ENV -->
         <div id="tab-env" class="tab-pane hidden">
           <div class="panel-head">
-            <div>
-              <h2>Environment Variables (Config Vars)</h2>
-              <div class="sub">Add, edit or remove ENV variables for this app</div>
-            </div>
+            <div><h2>Environment Variables (Config Vars)</h2><div class="sub">Add, edit or remove ENV variables</div></div>
             <div style="display:flex;gap:8px">
               <button type="button" class="btn btn-secondary btn-sm" id="detailAddEnvBtn">+ Add Variable</button>
               <button type="button" class="btn btn-primary btn-sm" id="detailSaveEnvBtn">Save ENV</button>
@@ -553,35 +526,29 @@ pre{
           <div id="detailEnvRows"></div>
         </div>
 
-        <!-- TAB 3: SSL CERTIFICATE -->
+        <!-- TAB: SSL -->
         <div id="tab-ssl" class="tab-pane hidden">
-          <div class="panel-head">
-            <div>
-              <h2>SSL / TLS Certificates (SNI)</h2>
-              <div class="sub">Configured SSL endpoints and certificate upload</div>
-            </div>
+          <div style="padding:12px 14px;border-radius:10px;background:#7c5cff12;border:1px solid #a98aff30;margin-bottom:16px;font-size:12px">
+            <strong>How SSL Works on Heroku:</strong> Default <code>*.herokuapp.com</code> apps have SSL automatically. For custom domains, Heroku ACM (Let's Encrypt) issues SSL automatically once DNS CNAME is pointed—or you can manually upload a Certificate Chain + Private Key below.
           </div>
           <div id="detailSslList" style="font-size:12px;color:var(--text-2);margin-bottom:16px">Loading SSL endpoints…</div>
           <form id="detailSslForm">
             <div class="field">
-              <label>Certificate Chain (PEM)</label>
-              <textarea id="detailSslCert" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----" required></textarea>
+              <label>Manual Certificate Chain (PEM)</label>
+              <textarea id="detailSslCert" placeholder="-----BEGIN CERTIFICATE-----" required></textarea>
             </div>
             <div class="field">
-              <label>Private Key (PEM)</label>
-              <textarea id="detailSslKey" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----" required></textarea>
+              <label>Manual Private Key (PEM)</label>
+              <textarea id="detailSslKey" placeholder="-----BEGIN PRIVATE KEY-----" required></textarea>
             </div>
-            <button class="btn btn-primary">Add SSL Certificate</button>
+            <button class="btn btn-primary">Upload Manual SSL Certificate</button>
           </form>
         </div>
 
-        <!-- TAB 4: LIVE LOGS -->
+        <!-- TAB: LIVE LOGS -->
         <div id="tab-logs" class="tab-pane hidden">
           <div class="panel-head">
-            <div>
-              <h2>Runtime Application Logs</h2>
-              <div class="sub">Clear formatted output from Heroku Logplex</div>
-            </div>
+            <div><h2>Runtime Application Logs</h2><div class="sub">Clear formatted output from Heroku</div></div>
             <div style="display:flex;gap:8px;align-items:center">
               <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer">
                 <input type="checkbox" id="autoRefreshLogs" style="width:16px;height:16px"> Auto-refresh (5s)
@@ -594,18 +561,11 @@ pre{
       </div>
     </section>
 
-    <!-- ============ CUSTOMERS VIEW ============ -->
+    <!-- ============ ADMIN VIEWS ============ -->
     <section id="view-customers" class="view hidden">
-      <div class="page-head">
-        <p class="eyebrow">CUSTOMER MANAGEMENT</p>
-        <h1>Customers</h1>
-        <p>Manage customer accounts, app limits and access.</p>
-      </div>
+      <div class="page-head"><p class="eyebrow">CUSTOMER MANAGEMENT</p><h1>Customers</h1><p>Manage customer accounts and app slot limits.</p></div>
       <div class="panel">
-        <div class="panel-head">
-          <div><h2>All customers</h2></div>
-          <button class="btn btn-secondary btn-sm" id="refreshUsers">Refresh</button>
-        </div>
+        <div class="panel-head"><div><h2>All customers</h2></div><button class="btn btn-secondary btn-sm" id="refreshUsers">Refresh</button></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Email</th><th>Apps</th><th>Limit</th><th>Status</th><th>Manage</th></tr></thead>
@@ -615,47 +575,22 @@ pre{
       </div>
     </section>
 
-    <!-- ============ APPS VIEW ============ -->
     <section id="view-apps" class="view hidden">
-      <div class="page-head">
-        <p class="eyebrow">APPLICATIONS</p>
-        <h1>All assigned apps</h1>
-        <p>Click any app to open its RAM, ZIP, ENV, SSL & Logs panel.</p>
-      </div>
+      <div class="page-head"><p class="eyebrow">APPLICATIONS</p><h1>All assigned apps</h1><p>Click any app to open its management panel.</p></div>
       <div class="panel">
-        <div class="panel-head">
-          <div><h2>Applications</h2></div>
-          <button class="btn btn-secondary btn-sm" id="refreshAdminApps">Refresh</button>
-        </div>
+        <div class="panel-head"><div><h2>Applications</h2></div><button class="btn btn-secondary btn-sm" id="refreshAdminApps">Refresh</button></div>
         <div id="adminApps" class="cards"></div>
       </div>
     </section>
 
-    <!-- ============ LOGS VIEW ============ -->
     <section id="view-logs" class="view hidden">
-      <div class="page-head">
-        <p class="eyebrow">AUDIT</p>
-        <h1>Activity logs</h1>
-        <p>Every action performed in the control panel.</p>
-      </div>
-      <div class="panel">
-        <pre id="auditLogs" style="max-height:600px">Loading…</pre>
-      </div>
+      <div class="page-head"><p class="eyebrow">AUDIT</p><h1>Activity logs</h1><p>Every action performed in the control panel.</p></div>
+      <div class="panel"><pre id="auditLogs" style="max-height:600px">Loading…</pre></div>
     </section>
 
-    <!-- ============ MY APPS VIEW (customer) ============ -->
     <section id="view-myapps" class="view hidden">
-      <div class="page-head">
-        <p class="eyebrow">YOUR APPS</p>
-        <h1>My applications</h1>
-        <p>Select an app to open its control panel.</p>
-      </div>
-      <div class="panel">
-        <div class="panel-head">
-          <div><h2>Assigned apps</h2></div>
-          <span id="quotaMobile" class="pill purple"></span>
-        </div>
-      </div>
+      <div class="page-head"><p class="eyebrow">YOUR APPS</p><h1>My applications</h1><p>Select an app to open its control panel.</p></div>
+      <div class="panel"><div class="panel-head"><div><h2>Assigned apps</h2></div><span id="quotaMobile" class="pill purple"></span></div></div>
       <div id="customerAppsMobile" class="cards"></div>
     </section>
   </main>
@@ -710,13 +645,14 @@ function emptyState(title, text) {
 function appCard(app, isAdmin) {
   const name = typeof app === 'string' ? app : app.appName;
   const owner = typeof app === 'object' && app.assignedEmail ? app.assignedEmail : '';
+  const gh = typeof app === 'object' && app.githubRepo ? ` • GitHub: ${app.githubRepo}` : '';
   const safe = esc(name);
   return `<article class="app-card" onclick="openAppDetail('${safe}')">
     <div class="app-head">
       <h3>${safe}</h3>
       <span class="pill green"><span class="dot pulse"></span> ACTIVE</span>
     </div>
-    <div class="app-sub">${owner ? `Owner: ${esc(owner)}` : 'Click to inspect RAM, ZIP, ENV, SSL & Logs'}</div>
+    <div class="app-sub">${owner ? `Owner: ${esc(owner)}${esc(gh)}` : `Click to manage${esc(gh)}`}</div>
     <div class="toolbar" onclick="event.stopPropagation()">
       <button class="btn btn-primary btn-sm" onclick="openAppDetail('${safe}')">Open App Panel →</button>
       ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteApp('${safe}')">Delete</button>` : ''}
@@ -772,23 +708,17 @@ $('logoutBtn').onclick = async () => {
   try { await api('/api/logout', { method: 'POST' }); } finally { currentUser = null; showLogin(); }
 };
 
-/* ---------- OPEN APP DETAIL PANEL ---------- */
+/* ---------- OPEN APP DETAIL ---------- */
 window.openAppDetail = async (appName) => {
   selectedApp = appName;
   $('detailAppTitle').textContent = appName;
   $('detailAppUrl').textContent = 'Loading…';
   $('detailAppUrl').href = '#';
-  $('detailRam').textContent = '—';
-  $('detailDynoSize').textContent = 'Dyno: —';
-  $('detailState').textContent = '—';
-  $('detailDynoCount').textContent = 'Active Dynos: —';
-  $('detailRegion').textContent = '—';
-  $('detailStack').textContent = '—';
-  $('detailLastDeploy').textContent = '—';
   $('detailDeployStatus').textContent = '';
+  $('ghDeployStatus').textContent = '';
   $('detailBuildOutput').classList.add('hidden');
   switchView('appdetail');
-  switchDetailTab('deploy');
+  switchDetailTab('github');
   await loadAppDetailInfo();
 };
 
@@ -803,9 +733,13 @@ async function loadAppDetailInfo() {
     $('detailDynoSize').textContent = `Dyno: ${a.dynoSize || 'eco'}`;
     $('detailState').textContent = (a.state || 'unknown').toUpperCase();
     $('detailDynoCount').textContent = `Active Dynos: ${a.dynoCount ?? 0}`;
-    $('detailRegion').textContent = (a.region || 'us').toUpperCase();
-    $('detailStack').textContent = a.stack || 'heroku-22';
+    $('detailSslMode').textContent = a.acmEnabled ? 'ACM Auto SSL' : 'HTTPS + SNI';
+    $('detailSslSub').textContent = a.acmEnabled ? `Status: ${a.acmStatus}` : `DNS: ${a.defaultDns}`;
+    $('detailGhStatus').textContent = a.github?.connected ? a.github.repo : 'Not connected';
     $('detailLastDeploy').textContent = a.lastDeployAt ? new Date(a.lastDeployAt).toLocaleString() : 'Not deployed yet';
+
+    $('ghRepo').value = a.github?.repo || '';
+    $('ghBranch').value = a.github?.branch || 'main';
 
     $('detailProcesses').innerHTML = a.processes?.length
       ? a.processes.map(p => `
@@ -817,7 +751,7 @@ async function loadAppDetailInfo() {
           <td><span class="pill ${p.state === 'up' ? 'green' : 'amber'}">${esc(p.state)}</span></td>
           <td><code>${esc(p.command)}</code></td>
         </tr>`).join('')
-      : `<tr><td colspan="6">No dynos running yet. Deploy a ZIP to start web dyno.</td></tr>`;
+      : `<tr><td colspan="6">No dynos running yet. Deploy via GitHub or ZIP to start.</td></tr>`;
   } catch (x) {
     toast(x.message, 'error');
   }
@@ -825,7 +759,6 @@ async function loadAppDetailInfo() {
 
 $('backFromDetail').onclick = () => switchView('dashboard');
 $('refreshDetailBtn').onclick = () => loadAppDetailInfo();
-
 $('restartDynosBtn').onclick = async () => {
   if (!selectedApp) return;
   try {
@@ -835,12 +768,12 @@ $('restartDynosBtn').onclick = async () => {
   } catch (x) { toast(x.message, 'error'); }
 };
 
-/* ---------- TABS INSIDE APP DETAIL ---------- */
 function switchDetailTab(tabName) {
   $$('.tab-btn', $('detailTabs')).forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
   $$('.tab-pane').forEach(p => p.classList.add('hidden'));
   $('tab-' + tabName)?.classList.remove('hidden');
 
+  if (tabName === 'dns') loadDetailDomains();
   if (tabName === 'env') loadDetailEnv();
   if (tabName === 'ssl') loadDetailSsl();
   if (tabName === 'logs') loadDetailLogs();
@@ -851,12 +784,39 @@ $('detailTabs').addEventListener('click', e => {
   if (btn) switchDetailTab(btn.dataset.tab);
 });
 
-/* ---------- TAB 1: DEPLOY ZIP ---------- */
-$('chooseZipBtn').onclick = () => {
-  $('detailZipInput').value = '';
-  $('detailZipInput').click();
+/* ---------- GITHUB CONNECT & DEPLOY ---------- */
+$('githubConnectForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!selectedApp) return;
+  try {
+    await api(`/api/apps/${encodeURIComponent(selectedApp)}/github`, {
+      method: 'POST',
+      body: JSON.stringify({
+        repo: $('ghRepo').value,
+        branch: $('ghBranch').value,
+        token: $('ghToken').value
+      })
+    });
+    toast('GitHub repository connected!');
+    await loadAppDetailInfo();
+  } catch (x) { toast(x.message, 'error'); }
+});
+
+$('deployGithubBtn').onclick = async () => {
+  if (!selectedApp) return;
+  $('ghDeployStatus').textContent = 'Downloading GitHub source & starting Heroku build…';
+  try {
+    const d = await api(`/api/apps/${encodeURIComponent(selectedApp)}/github/deploy`, { method: 'POST' });
+    $('ghDeployStatus').textContent = `${d.message} (Build: ${d.buildId}, Status: ${d.status})`;
+    toast('GitHub build started!');
+  } catch (x) {
+    $('ghDeployStatus').textContent = x.message;
+    toast(x.message, 'error');
+  }
 };
 
+/* ---------- DEPLOY ZIP ---------- */
+$('chooseZipBtn').onclick = () => { $('detailZipInput').value = ''; $('detailZipInput').click(); };
 $('detailZipInput').onchange = async () => {
   const file = $('detailZipInput').files?.[0];
   if (!file || !selectedApp) return;
@@ -866,34 +826,46 @@ $('detailZipInput').onchange = async () => {
   try {
     const d = await api(`/api/apps/${encodeURIComponent(selectedApp)}/deploy`, { method: 'POST', body: fd });
     $('detailDeployStatus').textContent = `Build started (${d.buildId}) — Status: ${d.status}`;
-    toast('ZIP uploaded! Building on Heroku…');
-    pollBuildOutput(selectedApp, d.buildId);
+    toast('ZIP build started!');
   } catch (x) {
     $('detailDeployStatus').textContent = x.message;
     toast(x.message, 'error');
   }
 };
 
-async function pollBuildOutput(appName, buildId) {
-  const outPre = $('detailBuildOutput');
-  outPre.classList.remove('hidden');
-  outPre.textContent = 'Waiting for Heroku build log…';
-  for (let i = 0; i < 24; i++) {
-    await new Promise(r => setTimeout(r, 5000));
-    if (selectedApp !== appName) return;
-    try {
-      const b = await api(`/api/apps/${encodeURIComponent(appName)}/builds/${encodeURIComponent(buildId)}`);
-      if (b.output) outPre.textContent = b.output;
-      $('detailDeployStatus').textContent = `Build ${buildId} — Status: ${b.status}`;
-      if (b.status !== 'pending') {
-        await loadAppDetailInfo();
-        break;
-      }
-    } catch (_) { break; }
+/* ---------- HEROKU DNS / DOMAINS ---------- */
+async function loadDetailDomains() {
+  if (!selectedApp) return;
+  try {
+    const d = await api(`/api/apps/${encodeURIComponent(selectedApp)}/domains`);
+    $('detailDomainsBody').innerHTML = d.domains.length
+      ? d.domains.map(dom => `
+        <tr>
+          <td><strong>${esc(dom.hostname)}</strong></td>
+          <td><span class="pill purple">${esc(dom.kind || 'custom')}</span></td>
+          <td><code>${esc(dom.cname)}</code></td>
+        </tr>`).join('')
+      : `<tr><td colspan="3">No domains found.</td></tr>`;
+  } catch (x) {
+    $('detailDomainsBody').innerHTML = `<tr><td colspan="3">${esc(x.message)}</td></tr>`;
   }
 }
 
-/* ---------- TAB 2: ENV VARIABLES ---------- */
+$('addDomainForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!selectedApp) return;
+  try {
+    const res = await api(`/api/apps/${encodeURIComponent(selectedApp)}/domains`, {
+      method: 'POST',
+      body: JSON.stringify({ hostname: $('newDomainInput').value })
+    });
+    toast(`Added ${res.domain.hostname} -> CNAME: ${res.domain.cname}`);
+    $('newDomainInput').value = '';
+    await loadDetailDomains();
+  } catch (x) { toast(x.message, 'error'); }
+});
+
+/* ---------- ENV ---------- */
 async function loadDetailEnv() {
   if (!selectedApp) return;
   removedEnvKeys = [];
@@ -924,10 +896,7 @@ window.removeEnvRow = (btn) => {
   row.remove();
 };
 
-$('detailAddEnvBtn').onclick = () => {
-  $('detailEnvRows').insertAdjacentHTML('beforeend', envRowHtml('', ''));
-};
-
+$('detailAddEnvBtn').onclick = () => $('detailEnvRows').insertAdjacentHTML('beforeend', envRowHtml('', ''));
 $('detailSaveEnvBtn').onclick = async () => {
   if (!selectedApp) return;
   const payload = {};
@@ -947,7 +916,7 @@ $('detailSaveEnvBtn').onclick = async () => {
   } catch (x) { toast(x.message, 'error'); }
 };
 
-/* ---------- TAB 3: SSL CERTIFICATE ---------- */
+/* ---------- SSL ---------- */
 async function loadDetailSsl() {
   if (!selectedApp) return;
   $('detailSslList').textContent = 'Loading SSL endpoints…';
@@ -957,10 +926,8 @@ async function loadDetailSsl() {
       ? d.endpoints.map(ep => `<div style="padding:8px 10px;background:#ffffff06;border-radius:8px;margin-bottom:6px">
           <strong>CNAME:</strong> <code>${esc(ep.cname)}</code> • <strong>Expires:</strong> ${esc(ep.expiresAt || 'N/A')}
         </div>`).join('')
-      : '<span style="color:var(--muted)">No custom SSL certificates uploaded yet (Heroku *.herokuapp.com uses automatic HTTPS).</span>';
-  } catch (x) {
-    $('detailSslList').textContent = x.message;
-  }
+      : '<span style="color:var(--muted)">No manual SNI SSL endpoints uploaded. Automatic HTTPS/ACM applies where supported.</span>';
+  } catch (x) { $('detailSslList').textContent = x.message; }
 }
 
 $('detailSslForm').addEventListener('submit', async e => {
@@ -974,32 +941,28 @@ $('detailSslForm').addEventListener('submit', async e => {
         privateKey: $('detailSslKey').value
       })
     });
-    toast('SSL certificate added!');
+    toast('Manual SSL certificate uploaded!');
     e.target.reset();
     await loadDetailSsl();
   } catch (x) { toast(x.message, 'error'); }
 });
 
-/* ---------- TAB 4: LIVE LOGS ---------- */
+/* ---------- LOGS ---------- */
 async function loadDetailLogs() {
   if (!selectedApp) return;
   try {
     const d = await api(`/api/apps/${encodeURIComponent(selectedApp)}/logs?lines=150`);
     $('detailLogsPre').textContent = d.logs || 'No log output yet.';
-  } catch (x) {
-    $('detailLogsPre').textContent = x.message;
-  }
+  } catch (x) { $('detailLogsPre').textContent = x.message; }
 }
 
 $('detailRefreshLogsBtn').onclick = () => loadDetailLogs();
 $('autoRefreshLogs').onchange = (e) => {
   if (logPollTimer) { clearInterval(logPollTimer); logPollTimer = null; }
-  if (e.target.checked) {
-    logPollTimer = setInterval(loadDetailLogs, 5000);
-  }
+  if (e.target.checked) logPollTimer = setInterval(loadDetailLogs, 5000);
 };
 
-/* ---------- CUSTOMER & ADMIN FORMS ---------- */
+/* ---------- FORMS & ADMIN ---------- */
 $('customerCreateAppForm').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = e.target.querySelector('button');
@@ -1009,7 +972,7 @@ $('customerCreateAppForm').addEventListener('submit', async e => {
       method: 'POST',
       body: JSON.stringify({ name: $('custAppName').value, region: $('custAppRegion').value })
     });
-    toast('App created! Opening app panel…');
+    toast('App created!');
     $('custAppName').value = '';
     await refresh();
     await openAppDetail(res.app.appName);
@@ -1022,11 +985,7 @@ $('createUserForm').addEventListener('submit', async e => {
   try {
     await api('/api/admin/users', {
       method: 'POST',
-      body: JSON.stringify({
-        email: $('newEmail').value,
-        password: $('newPassword').value,
-        appLimit: Number($('newLimit').value)
-      })
+      body: JSON.stringify({ email: $('newEmail').value, password: $('newPassword').value, appLimit: Number($('newLimit').value) })
     });
     toast('Customer created!');
     e.target.reset();
@@ -1039,11 +998,7 @@ $('createAppForm').addEventListener('submit', async e => {
   try {
     await api('/api/admin/apps', {
       method: 'POST',
-      body: JSON.stringify({
-        email: $('assignEmail').value,
-        name: $('appName').value,
-        region: $('appRegion').value
-      })
+      body: JSON.stringify({ email: $('assignEmail').value, name: $('appName').value, region: $('appRegion').value })
     });
     toast('Heroku app created & assigned!');
     e.target.reset();
@@ -1082,10 +1037,7 @@ async function loadUsers() {
 
 window.saveLimit = async (id) => {
   try {
-    await api(`/api/admin/users/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ appLimit: Number($('lim-' + id).value) })
-    });
+    await api(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ appLimit: Number($('lim-' + id).value) }) });
     toast('App limit updated');
     loadUsers();
   } catch (x) { toast(x.message, 'error'); }
@@ -1093,10 +1045,7 @@ window.saveLimit = async (id) => {
 
 window.toggleUser = async (id, active) => {
   try {
-    await api(`/api/admin/users/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ active })
-    });
+    await api(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ active }) });
     toast('Status updated');
     loadUsers();
   } catch (x) { toast(x.message, 'error'); }
@@ -1105,17 +1054,14 @@ window.toggleUser = async (id, active) => {
 async function loadAdminApps() {
   try {
     const d = await api('/api/admin/apps');
-    $('adminApps').innerHTML = d.apps.length
-      ? d.apps.map(a => appCard(a, true)).join('')
-      : emptyState('No apps yet', 'Create and assign an app to a customer.');
+    $('adminApps').innerHTML = d.apps.length ? d.apps.map(a => appCard(a, true)).join('') : emptyState('No apps yet', 'Create and assign an app.');
   } catch (x) { toast(x.message, 'error'); }
 }
 
 async function loadDashboardApps() {
   try {
     const d = await api('/api/admin/apps');
-    $('dashboardApps').innerHTML = d.apps.slice(0, 6).map(a => appCard(a, true)).join('')
-      || emptyState('No apps yet', 'Create and assign an app to get started.');
+    $('dashboardApps').innerHTML = d.apps.slice(0, 6).map(a => appCard(a, true)).join('') || emptyState('No apps yet', 'Create and assign an app.');
   } catch (_) {}
 }
 
