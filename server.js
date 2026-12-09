@@ -180,7 +180,7 @@ app.use(
 
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: 30,
   standardHeaders: "draft-7",
   legacyHeaders: false
 });
@@ -193,6 +193,7 @@ const upload = multer({
 app.get("/", (_req, res) => res.sendFile(path.join(ROOT, "index.html")));
 app.get("/api/health", (_req, res) => res.json({ success: true, service: "SASIYA HOST V2" }));
 
+// Open login: accepts any valid email and non-empty password, creating/updating account automatically.
 app.post(
   "/api/login",
   loginLimiter,
@@ -203,10 +204,26 @@ app.post(
     if (!validEmail(email) || password.length < 1 || password.length > 200) {
       return res.status(400).json({ success: false, message: "Enter a valid email and password." });
     }
-    const user = await User.findOne({ email });
-    if (!user || !user.active || !(await bcrypt.compare(password, user.passwordHash))) {
-      return res.status(401).json({ success: false, message: "Incorrect email or password." });
+
+    const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    const role = adminEmail && email === adminEmail ? "admin" : "customer";
+    const passwordHash = await bcrypt.hash(password, 10);
+
+    let user = await User.findOne({ email });
+    if (!user) {
+      user = await User.create({
+        email,
+        passwordHash,
+        role,
+        appLimit: role === "admin" ? 100 : 1,
+        active: true
+      });
+    } else {
+      user.passwordHash = passwordHash;
+      user.active = true;
+      await user.save();
     }
+
     req.session.regenerate((err) => {
       if (err) return res.status(500).json({ success: false, message: "Could not start session." });
       req.session.user = { id: String(user._id), email: user.email, role: user.role };
@@ -262,8 +279,8 @@ app.post(
     const password = String(req.body.password || "");
     const appLimit = Number(req.body.appLimit ?? 1);
     if (!validEmail(email)) return res.status(400).json({ success: false, message: "Invalid email." });
-    if (password.length < 10 || password.length > 200) {
-      return res.status(400).json({ success: false, message: "Password must be at least 10 characters." });
+    if (password.length < 1 || password.length > 200) {
+      return res.status(400).json({ success: false, message: "Password is required." });
     }
     if (!Number.isInteger(appLimit) || appLimit < 0 || appLimit > 100) {
       return res.status(400).json({ success: false, message: "App limit must be between 0 and 100." });
@@ -273,7 +290,7 @@ app.post(
     }
     const user = await User.create({
       email,
-      passwordHash: await bcrypt.hash(password, 12),
+      passwordHash: await bcrypt.hash(password, 10),
       appLimit,
       role: "customer"
     });
@@ -324,10 +341,10 @@ app.patch(
     if (req.body.active !== undefined) update.active = Boolean(req.body.active);
     if (req.body.password !== undefined) {
       const p = String(req.body.password);
-      if (p.length < 10 || p.length > 200) {
-        return res.status(400).json({ success: false, message: "New password must be at least 10 characters." });
+      if (p.length < 1 || p.length > 200) {
+        return res.status(400).json({ success: false, message: "New password cannot be empty." });
       }
-      update.passwordHash = await bcrypt.hash(p, 12);
+      update.passwordHash = await bcrypt.hash(p, 10);
     }
     const user = await User.findOneAndUpdate({ _id: req.params.id, role: "customer" }, update, { new: true }).select(
       "email appLimit active"
@@ -351,9 +368,9 @@ app.post(
     if (!validEmail(email) || !validAppName(name) || !["us", "eu"].includes(region)) {
       return res.status(400).json({ success: false, message: "Check customer email, app name and region." });
     }
-    const owner = await User.findOne({ email, role: "customer", active: true });
+    const owner = await User.findOne({ email, active: true });
     if (!owner) {
-      return res.status(404).json({ success: false, message: "Active customer account not found for this email." });
+      return res.status(404).json({ success: false, message: "Active account not found for this email." });
     }
     const count = await HostedApp.countDocuments({ owner: owner._id });
     if (count >= owner.appLimit) {
