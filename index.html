@@ -3,419 +3,293 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#07070f">
-<title>SASIYA HOST — Premium Bot Hosting</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#0a0a14">
+<title>SASIYA HOST V2</title>
 <style>
 :root{
   color-scheme:dark;
-  --bg:#07070f;
-  --bg-2:#0b0b18;
-  --panel:#11111f;
-  --panel-2:#171729;
-  --panel-3:#1d1d33;
-  --line:#ffffff0d;
-  --line-2:#ffffff1a;
-  --line-3:#ffffff26;
-  --muted:#8a86a8;
-  --muted-2:#5f5b7d;
-  --purple:#b09aff;
-  --purple-2:#8b5cf6;
-  --purple-3:#6d3ff5;
-  --purple-glow:#8b5cf640;
-  --green:#34d399;
-  --green-2:#10b981;
-  --red:#fb7185;
-  --amber:#fbbf24;
-  --blue:#60a5fa;
-  --pink:#f472b6;
-  --text:#f8f7ff;
-  --text-2:#c4c0dd;
-  --radius:18px;
-  --radius-sm:12px;
-  --radius-lg:24px;
-  --shadow:0 24px 70px -24px #000d;
-  --shadow-glow:0 0 60px -12px var(--purple-glow);
-  --sidebar-w:268px;
+  --bg:#0a0a14;--bg-2:#0f0f1c;--panel:#141425;--panel-2:#1a1a2e;
+  --line:#ffffff10;--line-2:#ffffff18;
+  --muted:#8b87a3;--muted-2:#6b6785;
+  --purple:#a98aff;--purple-2:#7c5cff;--purple-glow:#7c5cff40;
+  --green:#4ade80;--red:#f87171;--amber:#fbbf24;--blue:#60a5fa;
+  --text:#f5f3ff;--text-2:#c8c4dd;
+  --radius:14px;--radius-sm:10px;
+  --shadow:0 20px 60px -20px #000a;
+  --sidebar-w:260px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
 body{
   background:var(--bg);color:var(--text);
-  font:14px/1.55 'Plus Jakarta Sans',system-ui,-apple-system,Arial,sans-serif;
-  min-height:100vh;overflow-x:hidden;letter-spacing:-.1px;
+  font:14px/1.5 'Inter',system-ui,-apple-system,Arial,sans-serif;
+  min-height:100vh;overflow-x:hidden;
 }
 body::before{
   content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(ellipse 700px 500px at 12% -5%,#8b5cf62e,transparent 55%),
-    radial-gradient(ellipse 600px 450px at 90% 8%,#b09aff1c,transparent 55%),
-    radial-gradient(ellipse 800px 600px at 50% 110%,#6d3ff522,transparent 65%);
+    radial-gradient(ellipse 600px 400px at 15% 0%,#7c5cff22,transparent 60%),
+    radial-gradient(ellipse 500px 400px at 85% 10%,#a98aff18,transparent 60%),
+    radial-gradient(ellipse 700px 500px at 50% 100%,#4a2a8a20,transparent 70%);
 }
-button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 a{color:var(--purple);text-decoration:none}
 a:hover{text-decoration:underline}
-::-webkit-scrollbar{width:9px;height:9px}
-::-webkit-scrollbar-track{background:transparent}
-::-webkit-scrollbar-thumb{background:#ffffff14;border-radius:9px;border:2px solid transparent;background-clip:padding-box}
-::-webkit-scrollbar-thumb:hover{background:#ffffff26;background-clip:padding-box}
 
 .app-shell{display:flex;min-height:100vh}
 .sidebar{
   width:var(--sidebar-w);flex-shrink:0;
-  background:linear-gradient(180deg,#0c0c18,#08080f);
+  background:linear-gradient(180deg,var(--bg-2),#0c0c18);
   border-right:1px solid var(--line);
-  padding:20px 14px;display:flex;flex-direction:column;gap:4px;
+  padding:22px 16px;display:flex;flex-direction:column;gap:6px;
   position:sticky;top:0;height:100vh;overflow-y:auto;
-  transition:transform .32s cubic-bezier(.4,0,.2,1);z-index:50;
+  transition:transform .3s ease;
 }
-.main{flex:1;min-width:0;padding:26px 30px 80px;max-width:1440px;margin:0 auto;width:100%}
+.main{flex:1;min-width:0;padding:24px 28px 60px;max-width:1400px;margin:0 auto;width:100%}
 
-.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 20px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 8px 22px;border-bottom:1px solid var(--line);margin-bottom:14px}
 .brand-mark{
-  width:40px;height:40px;border-radius:13px;flex-shrink:0;
-  background:linear-gradient(140deg,var(--purple-2),var(--purple));
-  display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;
-  box-shadow:0 10px 30px -8px var(--purple-glow),inset 0 1px 0 #ffffff40;
-  position:relative;overflow:hidden;
+  width:38px;height:38px;border-radius:11px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple-2),var(--purple));
+  display:grid;place-items:center;font-weight:900;font-size:16px;color:#fff;
+  box-shadow:0 8px 24px -6px var(--purple-glow);
 }
-.brand-mark::after{content:'';position:absolute;inset:0;background:linear-gradient(140deg,#ffffff30,transparent 50%)}
-.brand-text{font-size:16px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
-.brand-text span{display:block;font-size:9px;letter-spacing:2.2px;color:var(--muted);font-weight:700;margin-top:4px}
-
-.nav-section{font-size:9px;letter-spacing:2px;color:var(--muted-2);font-weight:800;padding:18px 12px 8px}
+.brand-text{font-size:16px;font-weight:800;letter-spacing:.3px;line-height:1.1}
+.brand-text span{display:block;font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:600;margin-top:3px}
+.nav-section{font-size:9px;letter-spacing:1.8px;color:var(--muted-2);font-weight:700;padding:16px 10px 8px}
 .nav-link{
-  display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;
-  color:var(--text-2);font-weight:600;font-size:13px;transition:.18s;cursor:pointer;
-  border:1px solid transparent;position:relative;
+  display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:var(--radius-sm);
+  color:var(--text-2);font-weight:500;font-size:13px;transition:.18s;cursor:pointer;border:1px solid transparent;
 }
-.nav-link:hover{background:#ffffff0a;color:var(--text)}
-.nav-link.active{background:linear-gradient(100deg,#8b5cf62e,#b09aff0c);color:#fff;border-color:#b09aff33}
-.nav-link.active::before{content:'';position:absolute;left:-14px;top:50%;transform:translateY(-50%);width:3px;height:20px;border-radius:3px;background:var(--purple)}
-.nav-link svg{width:18px;height:18px;flex-shrink:0;opacity:.85}
-.nav-link .badge{margin-left:auto;font-size:10px;background:var(--purple-2);color:#fff;padding:2px 8px;border-radius:20px;font-weight:800}
+.nav-link:hover{background:#ffffff08;color:var(--text)}
+.nav-link.active{background:linear-gradient(100deg,#7c5cff26,#a98aff10);color:#fff;border-color:#a98aff30}
+.nav-link svg{width:17px;height:17px;flex-shrink:0;opacity:.85}
+.nav-link .badge{margin-left:auto;font-size:10px;background:var(--purple-2);color:#fff;padding:2px 7px;border-radius:20px;font-weight:700}
 .sidebar-footer{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
-.user-chip{display:flex;align-items:center;gap:11px;padding:10px;border-radius:13px;background:#ffffff07;border:1px solid var(--line)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:var(--radius-sm);background:#ffffff06}
 .avatar{
-  width:36px;height:36px;border-radius:50%;flex-shrink:0;
-  background:linear-gradient(140deg,var(--purple-2),var(--purple));
-  display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;
-  box-shadow:0 4px 14px -4px var(--purple-glow);
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--purple-2),var(--purple));
+  display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;
 }
 .user-chip .u-info{min-width:0;flex:1}
-.user-chip .u-email{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.user-chip .u-role{font-size:10px;color:var(--muted);letter-spacing:.8px;font-weight:700;margin-top:1px}
+.user-chip .u-email{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.user-chip .u-role{font-size:10px;color:var(--muted);letter-spacing:.5px}
 
-.topbar{display:none;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:#0b0b18e0;backdrop-filter:blur(16px);position:sticky;top:0;z-index:40}
-.hamburger{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#ffffff0a;border:1px solid var(--line)}
+.topbar{display:none;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--bg-2);position:sticky;top:0;z-index:40}
+.hamburger{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:#ffffff08}
 .hamburger svg{width:20px;height:20px}
 
-.page-head{margin-bottom:26px}
-.eyebrow{color:var(--purple);font-size:10px;letter-spacing:2.2px;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:9px}
-.eyebrow::before{content:'';width:20px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--purple),transparent)}
-.page-head h1{font-size:clamp(26px,4vw,38px);letter-spacing:-1.4px;font-weight:800;line-height:1.12}
-.page-head p{color:var(--muted);margin-top:10px;font-size:13.5px;max-width:680px}
+.page-head{margin-bottom:24px}
+.eyebrow{color:var(--purple);font-size:10px;letter-spacing:2px;font-weight:800;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:'';width:18px;height:2px;border-radius:2px;background:var(--purple)}
+.page-head h1{font-size:clamp(24px,4vw,34px);letter-spacing:-1px;font-weight:800;line-height:1.15}
+.page-head p{color:var(--muted);margin-top:8px;font-size:13px;max-width:640px}
 
-/* ===== HERO ===== */
-.hero{
-  position:relative;border-radius:var(--radius-lg);overflow:hidden;
-  border:1px solid var(--line-2);padding:34px 32px;margin-bottom:24px;
-  background:
-    radial-gradient(ellipse 500px 300px at 85% 20%,#8b5cf63a,transparent 60%),
-    linear-gradient(135deg,#141426,#0e0e1c);
-  box-shadow:var(--shadow);
-}
-.hero::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,#b09aff66,transparent)}
-.hero::after{content:'';position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#8b5cf63a,transparent 70%);pointer-events:none}
-.hero-tag{display:inline-flex;align-items:center;gap:7px;padding:6px 13px;border-radius:30px;background:#8b5cf61f;border:1px solid #b09aff40;color:var(--purple);font-size:10.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:16px}
-.hero h1{font-size:clamp(28px,5vw,46px);letter-spacing:-2px;font-weight:800;line-height:1.05;max-width:640px}
-.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--purple),#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--muted);margin-top:14px;font-size:14.5px;max-width:560px;line-height:1.6}
-.hero-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
-.hero-stats{display:flex;gap:28px;margin-top:28px;flex-wrap:wrap;padding-top:24px;border-top:1px solid var(--line)}
-.hero-stat .hs-val{font-size:22px;font-weight:800;letter-spacing:-.5px}
-.hero-stat .hs-label{font-size:11px;color:var(--muted);margin-top:2px;font-weight:600}
-
-/* ===== PANELS ===== */
 .panel{
-  background:linear-gradient(160deg,var(--panel),#0e0e1b);
+  background:linear-gradient(160deg,var(--panel),#11111e);
   border:1px solid var(--line);border-radius:var(--radius);
-  padding:24px;margin-bottom:20px;box-shadow:var(--shadow);
+  padding:22px;margin-bottom:18px;box-shadow:var(--shadow);
   position:relative;overflow:hidden;
 }
-.panel::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,#ffffff1a,transparent)}
-.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-.panel-head h2{font-size:17px;font-weight:800;letter-spacing:-.3px}
-.panel-head .sub{color:var(--muted);font-size:12px;margin-top:5px}
+.panel::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,#ffffff18,transparent)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.panel-head h2{font-size:16px;font-weight:700;letter-spacing:-.2px}
+.panel-head .sub{color:var(--muted);font-size:12px;margin-top:4px}
 
-.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
 .stat-box{
-  background:linear-gradient(160deg,var(--panel-2),#111120);
-  border:1px solid var(--line);border-radius:var(--radius-sm);padding:16px 18px;
-  transition:.2s;position:relative;overflow:hidden;
+  background:linear-gradient(160deg,var(--panel-2),#121220);
+  border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px 16px;
 }
-.stat-box:hover{border-color:var(--line-2);transform:translateY(-1px)}
-.stat-box .s-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:800}
-.stat-box .s-val{font-size:19px;font-weight:800;margin-top:7px;color:var(--text);letter-spacing:-.4px}
-.stat-box .s-sub{font-size:11px;color:var(--purple);margin-top:4px;font-weight:600}
+.stat-box .s-label{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:700}
+.stat-box .s-val{font-size:18px;font-weight:800;margin-top:6px;color:var(--text)}
+.stat-box .s-sub{font-size:11px;color:var(--purple);margin-top:3px}
 
-/* ===== FORMS ===== */
-.field{margin-bottom:16px}
-.field label{display:block;color:var(--text-2);font-size:10px;letter-spacing:1.4px;font-weight:800;margin-bottom:9px;text-transform:uppercase}
-.field .hint{font-size:11px;color:var(--muted);margin-top:7px}
+.field{margin-bottom:14px}
+.field label{display:block;color:var(--text-2);font-size:10px;letter-spacing:1.2px;font-weight:700;margin-bottom:8px;text-transform:uppercase}
+.field .hint{font-size:11px;color:var(--muted);margin-top:6px}
 input,select,textarea{
-  width:100%;border:1px solid #ffffff14;background:#0a0a14;
-  border-radius:11px;color:#fff;padding:0 14px;outline:none;transition:.18s;
-  font-family:inherit;
+  width:100%;border:1px solid #ffffff14;background:#0b0b15;
+  border-radius:var(--radius-sm);color:#fff;padding:0 13px;outline:none;transition:.18s;
 }
-input,select{height:46px}
-input[type="file"]{height:auto;padding:11px 13px;font-size:12px}
-textarea{padding:12px 14px;min-height:110px;resize:vertical;font-family:'JetBrains Mono',monospace;font-size:12px}
-input:hover,select:hover,textarea:hover{border-color:#ffffff24}
-input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 4px var(--purple-glow);background:#0c0c1a}
+input,select{height:44px}
+input[type="file"]{height:auto;padding:10px 12px;font-size:12px}
+textarea{padding:11px 13px;min-height:100px;resize:vertical;font-family:ui-monospace,'SF Mono',monospace;font-size:12px}
+input:hover,select:hover,textarea:hover{border-color:#ffffff22}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-glow)}
 input::placeholder,textarea::placeholder{color:var(--muted-2)}
 
-/* ===== BUTTONS ===== */
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:12px 18px;border-radius:11px;font-weight:700;font-size:13px;
-  transition:.18s;white-space:nowrap;letter-spacing:-.1px;
+  padding:11px 16px;border-radius:var(--radius-sm);font-weight:700;font-size:13px;
+  transition:.18s;white-space:nowrap;
 }
 .btn svg{width:16px;height:16px}
-.btn-primary{
-  background:linear-gradient(100deg,var(--purple-2),var(--purple-3));color:#fff;
-  box-shadow:0 10px 28px -10px var(--purple-glow),inset 0 1px 0 #ffffff30;
-}
-.btn-primary:hover{transform:translateY(-1.5px);box-shadow:0 16px 34px -10px var(--purple-glow),inset 0 1px 0 #ffffff40}
+.btn-primary{background:linear-gradient(100deg,var(--purple-2),var(--purple));color:#fff;box-shadow:0 8px 24px -8px var(--purple-glow)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 28px -8px var(--purple-glow)}
+.btn-github{background:#24292f;color:#fff;border:1px solid #ffffff26}
+.btn-github:hover{background:#2f363d;transform:translateY(-1px)}
 .btn-secondary{background:#ffffff0a;color:var(--text-2);border:1px solid var(--line-2)}
-.btn-secondary:hover{background:#ffffff16;color:#fff}
-.btn-danger{background:#fb718518;color:var(--red);border:1px solid #fb718534}
-.btn-danger:hover{background:#fb718526}
-.btn-success{background:linear-gradient(100deg,var(--green-2),var(--green));color:#04140c;box-shadow:0 10px 28px -10px #10b98160}
-.btn-success:hover{transform:translateY(-1.5px)}
+.btn-secondary:hover{background:#ffffff14;color:#fff}
+.btn-danger{background:#f8717118;color:var(--red);border:1px solid #f8717130}
+.btn-danger:hover{background:#f8717126}
 .btn-block{width:100%}
-.btn-sm{padding:9px 13px;font-size:12px;border-radius:9px}
-.btn-lg{padding:14px 24px;font-size:14px;border-radius:13px}
+.btn-sm{padding:8px 12px;font-size:12px}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
 
-/* ===== PILLS ===== */
+.divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--muted-2);font-size:11px;letter-spacing:1px;text-transform:uppercase}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--line-2)}
+
 .pill{
-  display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:30px;
-  font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;
-  background:#ffffff0a;border:1px solid var(--line-2);color:var(--text-2);
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:30px;
+  font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  background:#ffffff08;border:1px solid var(--line-2);color:var(--text-2);
 }
-.pill.purple{background:#b09aff1a;border-color:#b09aff40;color:var(--purple)}
-.pill.green{background:#34d3991a;border-color:#34d39940;color:var(--green)}
-.pill.red{background:#fb71851a;border-color:#fb718540;color:var(--red)}
-.pill.amber{background:#fbbf241a;border-color:#fbbf2440;color:var(--amber)}
-.pill.blue{background:#60a5fa1a;border-color:#60a5fa40;color:var(--blue)}
+.pill.purple{background:#a98aff18;border-color:#a98aff40;color:var(--purple)}
+.pill.green{background:#4ade8018;border-color:#4ade8040;color:var(--green)}
+.pill.red{background:#f8717118;border-color:#f8717140;color:var(--red)}
+.pill.amber{background:#fbbf2418;border-color:#fbbf2440;color:var(--amber)}
 .dot{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block}
 .dot.pulse{animation:pulse 2s infinite}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-/* ===== PLAN / PRICING CARDS ===== */
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-bottom:24px}
-.plan-card{
-  position:relative;border-radius:var(--radius);padding:26px 22px;
-  background:linear-gradient(165deg,var(--panel-2),#0f0f1d);
-  border:1px solid var(--line-2);transition:.25s;overflow:hidden;
-  display:flex;flex-direction:column;
-}
-.plan-card:hover{transform:translateY(-4px);border-color:#b09aff55;box-shadow:0 24px 50px -20px #000,0 0 40px -14px var(--purple-glow)}
-.plan-card.featured{border-color:#b09aff66;background:linear-gradient(165deg,#1c1733,#120f24)}
-.plan-card.featured::before{
-  content:'';position:absolute;inset:0 0 auto 0;height:2px;
-  background:linear-gradient(90deg,transparent,var(--purple),transparent);
-}
-.plan-badge{
-  position:absolute;top:16px;right:16px;font-size:9px;font-weight:800;letter-spacing:1.2px;
-  padding:4px 10px;border-radius:20px;background:linear-gradient(100deg,var(--purple-2),var(--purple));
-  color:#fff;text-transform:uppercase;box-shadow:0 4px 14px -4px var(--purple-glow);
-}
-.plan-name{font-size:15px;font-weight:800;letter-spacing:-.2px;margin-bottom:4px}
-.plan-desc{font-size:12px;color:var(--muted);margin-bottom:18px;min-height:32px}
-.plan-price{display:flex;align-items:flex-start;gap:3px;margin-bottom:20px}
-.plan-price .cur{font-size:16px;font-weight:700;color:var(--purple);margin-top:4px}
-.plan-price .amt{font-size:38px;font-weight:800;letter-spacing:-2px;line-height:1}
-.plan-price .per{font-size:12px;color:var(--muted);align-self:flex-end;margin-bottom:6px;margin-left:2px}
-.plan-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:22px;flex:1}
-.plan-features li{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--text-2)}
-.plan-features li svg{width:15px;height:15px;flex-shrink:0;color:var(--green);margin-top:2px}
-.plan-features li.off{color:var(--muted-2)}
-.plan-features li.off svg{color:var(--muted-2)}
-
-/* ===== APP CARDS (store style) ===== */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
 .app-card{
-  background:linear-gradient(160deg,var(--panel-2),#121220);
+  background:linear-gradient(160deg,var(--panel-2),#131322);
   border:1px solid var(--line);border-radius:var(--radius);
-  padding:20px;transition:.22s;position:relative;overflow:hidden;cursor:pointer;
+  padding:18px;transition:.2s;position:relative;overflow:hidden;cursor:pointer;
 }
-.app-card::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,#ffffff14,transparent)}
-.app-card:hover{border-color:#b09aff60;transform:translateY(-3px);box-shadow:0 20px 46px -18px #000,0 0 36px -16px var(--purple-glow)}
-.app-card .app-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:14px}
-.app-card .app-icon{
-  width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex-shrink:0;
-  background:linear-gradient(140deg,var(--purple-2),var(--purple-3));color:#fff;font-weight:800;font-size:16px;
-  box-shadow:0 8px 20px -8px var(--purple-glow);
-}
-.app-card h3{font-size:15.5px;font-weight:800;overflow-wrap:anywhere;letter-spacing:-.3px}
-.app-card .app-sub{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.5}
-.app-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.app-card:hover{border-color:#a98aff60;transform:translateY(-2px);box-shadow:0 16px 40px -16px #000}
+.app-card .app-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+.app-card h3{font-size:16px;font-weight:700;overflow-wrap:anywhere;letter-spacing:-.2px}
+.app-card .app-sub{font-size:12px;color:var(--muted);margin-bottom:14px}
 .toolbar{display:flex;gap:8px;flex-wrap:wrap}
 .toolbar .btn{flex:1}
 
-/* ===== TABS ===== */
-.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:18px}
 .tab-btn{
-  padding:10px 15px;border-radius:11px;font-size:12px;font-weight:700;
+  padding:9px 13px;border-radius:var(--radius-sm);font-size:12px;font-weight:700;
   color:var(--muted);background:#ffffff06;border:1px solid transparent;transition:.18s;
 }
-.tab-btn:hover{color:#fff;background:#ffffff0e}
-.tab-btn.active{color:#fff;background:linear-gradient(100deg,#8b5cf634,#b09aff1a);border-color:#b09aff50}
+.tab-btn:hover{color:#fff;background:#ffffff0c}
+.tab-btn.active{color:#fff;background:linear-gradient(100deg,#7c5cff30,#a98aff18);border-color:#a98aff50}
 
-/* ===== GITHUB ===== */
 .gh-banner{
-  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
-  padding:16px 18px;border-radius:13px;
-  background:#0a0a14;border:1px solid var(--line-2);margin-bottom:18px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px 16px;border-radius:var(--radius-sm);
+  background:#0b0b15;border:1px solid var(--line-2);margin-bottom:16px;
 }
 .repo-list{
-  max-height:240px;overflow-y:auto;border:1px solid var(--line);
-  border-radius:12px;background:#0a0a14;margin-bottom:16px;
+  max-height:220px;overflow-y:auto;border:1px solid var(--line);
+  border-radius:var(--radius-sm);background:#0b0b15;margin-bottom:14px;
 }
 .repo-item{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:.15s;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;transition:.15s;
 }
 .repo-item:last-child{border-bottom:0}
 .repo-item:hover{background:#ffffff08}
-.repo-item.selected{background:#8b5cf622;border-left:3px solid var(--purple)}
+.repo-item.selected{background:#7c5cff22;border-left:3px solid var(--purple)}
 
 .upload-box{
-  padding:18px;border-radius:13px;
-  background:#0a0a14;border:1px dashed var(--line-3);margin:18px 0;
+  padding:16px;border-radius:var(--radius-sm);
+  background:#0b0b15;border:1px solid var(--line-2);margin:16px 0;
 }
 .file-preview{
-  font-size:11px;color:var(--text-2);margin-top:10px;
-  max-height:120px;overflow-y:auto;font-family:'JetBrains Mono',monospace;
+  font-size:11px;color:var(--text-2);margin-top:8px;
+  max-height:110px;overflow-y:auto;font-family:ui-monospace,'SF Mono',monospace;
 }
-.env-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
-.env-row input{height:40px;font-size:12px;font-family:'JetBrains Mono',monospace}
 
-/* ===== TABLE ===== */
-.table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--line)}
+.env-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
+.env-row input{height:38px;font-size:12px;font-family:ui-monospace,'SF Mono',monospace}
+
+.table-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--line)}
 table{width:100%;border-collapse:collapse;min-width:560px}
-td,th{text-align:left;padding:13px 16px;font-size:12.5px;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-size:10px;letter-spacing:1.4px;font-weight:800;text-transform:uppercase;background:#ffffff04}
+td,th{text-align:left;padding:12px 14px;font-size:12.5px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:10px;letter-spacing:1.2px;font-weight:700;text-transform:uppercase;background:#ffffff04}
 tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#ffffff05}
-.cell-email{font-weight:700;color:var(--text);overflow-wrap:anywhere}
-.cell-limit input{width:76px;height:36px;padding:0 9px;font-size:12px}
+tbody tr:hover{background:#ffffff04}
+.cell-email{font-weight:600;color:var(--text);overflow-wrap:anywhere}
+.cell-limit input{width:72px;height:34px;padding:0 8px;font-size:12px}
 .row-actions{display:flex;gap:6px;flex-wrap:wrap}
 
 pre{
   white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;
-  background:#06060e;border:1px solid var(--line);padding:16px;border-radius:12px;
-  color:#c4c0dd;font:12px/1.7 'JetBrains Mono',monospace;
+  background:#080811;border:1px solid var(--line);padding:14px;border-radius:var(--radius-sm);
+  color:#c8c4dd;font:12px/1.7 ui-monospace,'SF Mono',monospace;
 }
 
-/* ===== LOGIN ===== */
 .login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}
 .login-card{
-  width:100%;max-width:430px;background:linear-gradient(165deg,var(--panel),#0c0c18);
-  border:1px solid var(--line-2);border-radius:22px;padding:36px;box-shadow:var(--shadow),0 0 60px -30px var(--purple-glow);
-  position:relative;overflow:hidden;animation:fadeUp .5s ease;
+  width:100%;max-width:420px;background:linear-gradient(160deg,var(--panel),#0d0d1a);
+  border:1px solid var(--line-2);border-radius:20px;padding:32px;box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
 }
-.login-card::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,#b09aff80,transparent)}
-.login-brand{display:flex;align-items:center;gap:13px;margin-bottom:26px}
-.login-brand .brand-mark{width:46px;height:46px;font-size:19px;border-radius:14px}
-.login-card h1{font-size:24px;font-weight:800;letter-spacing:-.8px;margin-bottom:8px}
-.login-card .sub{color:var(--muted);font-size:13px;margin-bottom:26px}
+.login-card::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,#a98aff60,transparent)}
+.login-brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.login-brand .brand-mark{width:44px;height:44px;font-size:18px}
+.login-card h1{font-size:22px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
+.login-card .sub{color:var(--muted);font-size:13px;margin-bottom:20px}
 
-/* ===== TOAST ===== */
-.toast-wrap{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:10px;z-index:200;pointer-events:none}
+.toast-wrap{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:100;pointer-events:none}
 .toast{
-  background:#171729;border:1px solid var(--line-2);border-radius:13px;
-  padding:14px 17px;font-size:13px;box-shadow:0 20px 50px -12px #000d;
-  display:flex;align-items:center;gap:11px;pointer-events:auto;
-  animation:slideIn .35s cubic-bezier(.4,0,.2,1);max-width:380px;font-weight:600;
+  background:var(--panel-2);border:1px solid var(--line-2);border-radius:12px;
+  padding:13px 16px;font-size:13px;box-shadow:0 16px 40px -10px #000c;
+  display:flex;align-items:center;gap:10px;pointer-events:auto;
+  animation:slideIn .3s ease;max-width:360px;
 }
-.toast.success{border-color:#34d39940}
-.toast.error{border-color:#fb718540}
-.toast .t-icon{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:12px;font-weight:900}
-.toast.success .t-icon{background:#34d39922;color:var(--green)}
-.toast.error .t-icon{background:#fb718522;color:var(--red)}
+.toast.success{border-color:#4ade8040}
+.toast.error{border-color:#f8717140}
+.toast .t-icon{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:11px;font-weight:800}
+.toast.success .t-icon{background:#4ade8020;color:var(--green)}
+.toast.error .t-icon{background:#f8717120;color:var(--red)}
 @keyframes slideIn{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
 
-.empty-state{text-align:center;padding:48px 22px;color:var(--muted)}
-.empty-state h3{font-size:15px;color:var(--text-2);margin-bottom:7px;font-weight:700}
-.empty-state p{font-size:12.5px;max-width:360px;margin:0 auto;line-height:1.6}
+.empty-state{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty-state h3{font-size:14px;color:var(--text-2);margin-bottom:6px}
+.empty-state p{font-size:12px;max-width:340px;margin:0 auto}
 
-.view{animation:fadeUp .32s ease}
-@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.view{animation:fadeUp .3s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .hidden{display:none!important}
 
-/* ===== MODAL ===== */
-.modal-overlay{
-  position:fixed;inset:0;background:#000b;backdrop-filter:blur(8px);z-index:150;
-  display:grid;place-items:center;padding:20px;animation:fadeUp .25s ease;
-}
-.modal{
-  width:100%;max-width:460px;background:linear-gradient(165deg,var(--panel),#0c0c18);
-  border:1px solid var(--line-2);border-radius:20px;padding:30px;box-shadow:var(--shadow);
-  position:relative;overflow:hidden;max-height:90vh;overflow-y:auto;
-}
-.modal::before{content:'';position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,#b09aff80,transparent)}
-.modal-head{margin-bottom:20px}
-.modal-head h2{font-size:20px;font-weight:800;letter-spacing:-.6px}
-.modal-head p{font-size:12.5px;color:var(--muted);margin-top:6px}
-.modal-close{position:absolute;top:16px;right:16px;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#ffffff0a;color:var(--muted);transition:.15s}
-.modal-close:hover{background:#ffffff16;color:#fff}
-.order-summary{background:#0a0a14;border:1px solid var(--line);border-radius:13px;padding:16px;margin-bottom:20px}
-.os-row{display:flex;justify-content:space-between;font-size:13px;padding:5px 0}
-.os-row.total{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-weight:800;font-size:15px}
-.os-row.total .v{color:var(--purple)}
-.bank-card{background:#0a0a14;border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:20px;text-align:center}
-.bank-card .bk-label{font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:800;text-transform:uppercase;margin-bottom:10px}
-.bank-num{font-size:22px;font-weight:800;letter-spacing:1px;font-family:'JetBrains Mono',monospace;color:var(--text);word-break:break-all}
-.bank-name{font-size:12px;color:var(--muted);margin-top:6px}
-.copy-btn{margin-top:12px}
-
 @media(max-width:900px){
-  .sidebar{position:fixed;transform:translateX(-100%);box-shadow:0 0 70px #000}
+  .sidebar{position:fixed;z-index:50;transform:translateX(-100%);box-shadow:0 0 60px #000}
   .sidebar.open{transform:translateX(0)}
   .topbar{display:flex}
-  .main{padding:20px 16px 70px}
+  .main{padding:20px 16px 60px}
   .grid-2{grid-template-columns:1fr}
-  .overlay{position:fixed;inset:0;background:#000b;z-index:45;opacity:0;pointer-events:none;transition:.3s;backdrop-filter:blur(4px)}
+  .overlay{position:fixed;inset:0;background:#000a;z-index:45;opacity:0;pointer-events:none;transition:.3s}
   .overlay.show{opacity:1;pointer-events:auto}
-  .hero{padding:26px 22px}
-  .hero-stats{gap:20px}
 }
 @media(max-width:600px){
-  .panel{padding:18px}
+  .panel{padding:17px}
   .cards{grid-template-columns:1fr}
-  .login-card{padding:26px}
-  .plan-price .amt{font-size:32px}
+  .login-card{padding:24px}
 }
 </style>
 </head>
 <body>
 
-<!-- ============ LOGIN ============ -->
 <div id="loginView" class="login-wrap">
   <div class="login-card">
     <div class="login-brand">
       <div class="brand-mark">S</div>
-      <div class="brand-text">SASIYA<span>PREMIUM HOSTING</span></div>
+      <div class="brand-text">SASIYA<span>HOST V2</span></div>
     </div>
-    <h1>Welcome back 👋</h1>
-    <p class="sub">Sign in to your control panel</p>
+    <h1>Welcome back</h1>
+    <p class="sub">Sign in securely with GitHub to manage & host your apps</p>
+
+    <button type="button" class="btn btn-github btn-block" id="githubLoginBtn" onclick="location.href='/api/auth/github'">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      Continue with GitHub
+    </button>
+
+    <div class="divider">or sign in with email</div>
+
     <form id="loginForm">
       <div class="field">
         <label>Email address</label>
@@ -425,29 +299,24 @@ pre{
         <label>Password</label>
         <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required>
       </div>
-      <button class="btn btn-primary btn-block btn-lg" style="margin-top:8px">Sign in →</button>
+      <button class="btn btn-primary btn-block" style="margin-top:6px">Sign in →</button>
     </form>
   </div>
 </div>
 
-<!-- ============ APP ============ -->
 <div id="appView" class="app-shell hidden">
   <div class="overlay" id="overlay"></div>
 
   <aside class="sidebar" id="sidebar">
     <div class="brand">
       <div class="brand-mark">S</div>
-      <div class="brand-text">SASIYA<span>PREMIUM HOSTING</span></div>
+      <div class="brand-text">SASIYA<span>HOST V2</span></div>
     </div>
 
     <div class="nav-section">NAVIGATION</div>
     <a class="nav-link active" data-view="dashboard">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
       Dashboard
-    </a>
-    <a class="nav-link" data-view="plans">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 6.5L22 9l-5 5 1.2 7L12 17.8 5.8 21 7 14 2 9l7-1z"/></svg>
-      Hosting Plans <span class="badge">NEW</span>
     </a>
 
     <div id="adminNav" class="hidden">
@@ -493,21 +362,11 @@ pre{
       <div class="avatar" id="userAvatarMobile" style="width:32px;height:32px;font-size:12px">?</div>
     </div>
 
-    <!-- ============ DASHBOARD ============ -->
     <section id="view-dashboard" class="view">
-      <div class="hero">
-        <div class="hero-tag"><span class="dot pulse"></span> HOSTING PANEL v3</div>
-        <h1 id="welcomeTitle">Welcome back 👋</h1>
-        <p>Deploy WhatsApp bots, Telegram bots & Node.js apps in seconds. Connect GitHub, push your code, and we'll host it on Heroku with live SSL, DNS & ENV management.</p>
-        <div class="hero-actions">
-          <button class="btn btn-primary btn-lg" data-view="plans">🚀 Buy Hosting Plan</button>
-          <button class="btn btn-secondary btn-lg" id="heroOpenApps">View My Apps</button>
-        </div>
-        <div class="hero-stats" id="heroStats">
-          <div class="hero-stat"><div class="hs-val" id="hsApps">—</div><div class="hs-label">Apps Hosted</div></div>
-          <div class="hero-stat"><div class="hs-val" id="hsUptime">99.9%</div><div class="hs-label">Uptime</div></div>
-          <div class="hero-stat"><div class="hs-val">24/7</div><div class="hs-label">Support</div></div>
-        </div>
+      <div class="page-head">
+        <p class="eyebrow">CONTROL CENTER</p>
+        <h1 id="welcomeTitle">Dashboard</h1>
+        <p>Create apps, select your GitHub repo, upload files & host on Heroku, check RAM, DNS, SSL & ENV.</p>
       </div>
 
       <div id="adminDashboard" class="hidden">
@@ -521,6 +380,7 @@ pre{
               <button class="btn btn-primary btn-block">＋ Create customer</button>
             </form>
           </div>
+
           <div class="panel">
             <div class="panel-head"><div><h2>Create & assign app</h2><div class="sub">Create a Heroku app for a customer</div></div></div>
             <form id="createAppForm">
@@ -531,6 +391,7 @@ pre{
             </form>
           </div>
         </div>
+
         <div class="panel">
           <div class="panel-head">
             <div><h2>Recent applications</h2><div class="sub">Click any app to open its management panel</div></div>
@@ -541,120 +402,44 @@ pre{
       </div>
 
       <div id="customerDashboard" class="hidden">
-        <div class="panel" style="background:linear-gradient(135deg,#171033,#0e0e1c);border-color:#b09aff33">
-          <div class="panel-head" style="margin-bottom:14px">
-            <div>
-              <p class="eyebrow" style="margin-bottom:8px">YOUR HOSTING ACCOUNT</p>
-              <h2 style="margin:0;font-size:20px">Slot allowance</h2>
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <div><p class="eyebrow" style="margin-bottom:6px">YOUR HOSTING ACCOUNT</p><h2 style="margin:0">Slot allowance</h2></div>
+              <span id="quota" class="pill purple"></span>
             </div>
-            <span id="quota" class="pill purple"></span>
+            <p style="font-size:12px;color:var(--muted)">
+              Create apps up to your limit, open an app, pick a GitHub repo, upload your project files (<code>package.json</code>, <code>index.js</code>, etc.), and host on Heroku.
+            </p>
           </div>
-          <p style="font-size:13px;color:var(--muted);max-width:640px">
-            Create apps up to your limit, open an app, connect GitHub, pick a repo, upload your project files, and host on Heroku.
-          </p>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-            <button class="btn btn-primary btn-sm" data-view="plans">🚀 Buy More Slots</button>
-            <button class="btn btn-secondary btn-sm" data-view="myapps">View My Apps →</button>
+
+          <div class="panel">
+            <div class="panel-head"><div><h2>Create new app</h2><div class="sub">Enter a custom name within your limit</div></div></div>
+            <form id="customerCreateAppForm">
+              <div class="field">
+                <label>App name</label>
+                <input id="custAppName" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" minlength="3" maxlength="30" placeholder="my-custom-app" required>
+                <div class="hint">3–30 lowercase letters, numbers, or dashes</div>
+              </div>
+              <div class="field"><label>Region</label><select id="custAppRegion"><option value="us">United States</option><option value="eu">Europe</option></select></div>
+              <button class="btn btn-primary btn-block">＋ Create App</button>
+            </form>
           </div>
         </div>
 
         <div class="panel">
-          <div class="panel-head"><div><h2>Create new app</h2><div class="sub">Enter a custom name within your limit</div></div></div>
-          <form id="customerCreateAppForm">
-            <div class="field">
-              <label>App name</label>
-              <input id="custAppName" pattern="[a-z0-9]([a-z0-9-]*[a-z0-9])?" minlength="3" maxlength="30" placeholder="my-custom-app" required>
-              <div class="hint">3–30 lowercase letters, numbers, or dashes</div>
-            </div>
-            <div class="field"><label>Region</label><select id="custAppRegion"><option value="us">United States</option><option value="eu">Europe</option></select></div>
-            <button class="btn btn-primary btn-block">＋ Create App</button>
-          </form>
-        </div>
-
-        <div class="panel">
-          <div class="panel-head"><div><h2>Your applications</h2><div class="sub">Click any app to manage</div></div></div>
+          <div class="panel-head"><div><h2>Your applications</h2><div class="sub">Click "Open App Panel" to manage</div></div></div>
           <div id="customerApps" class="cards"></div>
         </div>
       </div>
     </section>
 
-    <!-- ============ PLANS / PRICING ============ -->
-    <section id="view-plans" class="view hidden">
-      <div class="page-head">
-        <p class="eyebrow">HOSTING PLANS</p>
-        <h1>Choose your plan</h1>
-        <p>Premium bot hosting powered by Heroku + GitHub. Buy a plan, get instant app slots, and deploy in minutes.</p>
-      </div>
-
-      <div class="plans" id="plansGrid">
-        <!-- Starter -->
-        <div class="plan-card">
-          <div class="plan-name">Starter</div>
-          <div class="plan-desc">Perfect for your first WhatsApp bot.</div>
-          <div class="plan-price"><span class="cur">Rs</span><span class="amt">500</span><span class="per">/month</span></div>
-          <ul class="plan-features">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> 1 App Slot</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> 512 MB RAM (Eco Dyno)</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> GitHub Auto Deploy</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> Free SSL + DNS</li>
-            <li class="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg> Priority Support</li>
-          </ul>
-          <button class="btn btn-secondary btn-block" onclick="buyPlan('Starter', 500)">Buy Starter</button>
-        </div>
-
-        <!-- Pro (featured) -->
-        <div class="plan-card featured">
-          <div class="plan-badge">Popular</div>
-          <div class="plan-name">Pro</div>
-          <div class="plan-desc">Best for running multiple bots.</div>
-          <div class="plan-price"><span class="cur">Rs</span><span class="amt">1500</span><span class="per">/month</span></div>
-          <ul class="plan-features">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> 3 App Slots</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> 1 GB RAM (Basic Dyno)</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> GitHub Auto Deploy</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> Free SSL + Custom Domain</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> Priority WhatsApp Support</li>
-          </ul>
-          <button class="btn btn-primary btn-block" onclick="buyPlan('Pro', 1500)">Buy Pro</button>
-        </div>
-
-        <!-- Elite -->
-        <div class="plan-card">
-          <div class="plan-name">Elite</div>
-          <div class="plan-desc">For serious bot developers & resellers.</div>
-          <div class="plan-price"><span class="cur">Rs</span><span class="amt">3000</span><span class="per">/month</span></div>
-          <ul class="plan-features">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> 7 App Slots</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> 2 GB RAM (Standard Dyno)</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> Unlimited Deploys</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> Free SSL + Custom Domains</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg> 24/7 Priority Support</li>
-          </ul>
-          <button class="btn btn-secondary btn-block" onclick="buyPlan('Elite', 3000)">Buy Elite</button>
-        </div>
-      </div>
-
-      <div class="panel" style="background:linear-gradient(135deg,#0f1f1a,#0a0a14);border-color:#34d39933">
-        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
-          <div style="width:48px;height:48px;border-radius:14px;background:#34d39920;display:grid;place-items:center;font-size:22px;flex-shrink:0">💬</div>
-          <div style="flex:1;min-width:200px">
-            <h3 style="font-size:15px;font-weight:800;margin-bottom:4px">Need a custom plan or help?</h3>
-            <p style="font-size:12.5px;color:var(--muted)">Contact us on WhatsApp for custom pricing, reseller deals, or support.</p>
-          </div>
-          <a class="btn btn-success" href="https://wa.me/94770475809?text=Hi%20SASIYA%20HOST%2C%20I%20want%20to%20buy%20a%20hosting%20plan" target="_blank" rel="noopener" style="text-decoration:none">
-            💬 WhatsApp 94770475809
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ APP DETAIL ============ -->
     <section id="view-appdetail" class="view hidden">
       <div class="page-head" style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap">
         <div>
           <p class="eyebrow">APPLICATION PANEL</p>
           <h1 id="detailAppTitle">—</h1>
-          <p id="detailAppUrlWrap" style="margin-top:8px"><a id="detailAppUrl" href="#" target="_blank" rel="noopener">—</a></p>
+          <p id="detailAppUrlWrap" style="margin-top:6px"><a id="detailAppUrl" href="#" target="_blank" rel="noopener">—</a></p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn btn-secondary btn-sm" id="backFromDetail">← Back</button>
@@ -664,10 +449,26 @@ pre{
       </div>
 
       <div class="stats-grid">
-        <div class="stat-box"><div class="s-label">RAM Allocation</div><div class="s-val" id="detailRam">—</div><div class="s-sub" id="detailDynoSize">Dyno: —</div></div>
-        <div class="stat-box"><div class="s-label">App Status</div><div class="s-val" id="detailState">—</div><div class="s-sub" id="detailDynoCount">Active Dynos: —</div></div>
-        <div class="stat-box"><div class="s-label">SSL Mode</div><div class="s-val" style="font-size:15px" id="detailSslMode">Auto (HTTPS)</div><div class="s-sub" id="detailSslSub">*.herokuapp.com TLS</div></div>
-        <div class="stat-box"><div class="s-label">GitHub Repo</div><div class="s-val" style="font-size:14px" id="detailGhStatus">Not connected</div><div class="s-sub" id="detailLastDeploy">Last Deploy: —</div></div>
+        <div class="stat-box">
+          <div class="s-label">RAM Allocation</div>
+          <div class="s-val" id="detailRam">—</div>
+          <div class="s-sub" id="detailDynoSize">Dyno: —</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-label">App Status</div>
+          <div class="s-val" id="detailState">—</div>
+          <div class="s-sub" id="detailDynoCount">Active Dynos: —</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-label">SSL Mode</div>
+          <div class="s-val" style="font-size:15px" id="detailSslMode">Auto (HTTPS)</div>
+          <div class="s-sub" id="detailSslSub">*.herokuapp.com TLS</div>
+        </div>
+        <div class="stat-box">
+          <div class="s-label">GitHub Repo</div>
+          <div class="s-val" style="font-size:14px" id="detailGhStatus">Not connected</div>
+          <div class="s-sub" id="detailLastDeploy">Last Deploy: —</div>
+        </div>
       </div>
 
       <div class="panel">
@@ -704,17 +505,29 @@ pre{
           <div id="ghRepoSection" class="hidden">
             <div class="field">
               <label>Your GitHub Repositories (Click one to select)</label>
-              <div class="repo-list" id="ghRepoList"><div style="padding:14px;font-size:12px;color:var(--muted)">Loading your repositories…</div></div>
+              <div class="repo-list" id="ghRepoList">
+                <div style="padding:14px;font-size:12px;color:var(--muted)">Loading your repositories…</div>
+              </div>
             </div>
+
             <div class="grid-2">
-              <div class="field"><label>Selected Repository</label><input id="ghSelectedRepo" placeholder="Select a repo above" readonly required></div>
-              <div class="field"><label>Branch</label><input id="ghBranchInput" value="main" placeholder="main" required></div>
+              <div class="field">
+                <label>Selected Repository</label>
+                <input id="ghSelectedRepo" placeholder="Select a repo above" readonly required>
+              </div>
+              <div class="field">
+                <label>Branch</label>
+                <input id="ghBranchInput" value="main" placeholder="main" required>
+              </div>
             </div>
+
             <div class="field">
               <label style="display:flex;align-items:center;gap:8px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px">
-                <input type="checkbox" id="ghAutoDeployCheck" style="width:16px;height:16px"> Enable Auto Deploy
+                <input type="checkbox" id="ghAutoDeployCheck" style="width:16px;height:16px">
+                Enable Auto Deploy (automatically deploy when new commits are pushed)
               </label>
             </div>
+
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <button type="button" class="btn btn-secondary" id="saveGhSelectionBtn">Save Selection</button>
               <button type="button" class="btn btn-primary" id="deployGithubBtn">🚀 Host / Deploy Repo</button>
@@ -723,15 +536,15 @@ pre{
             <div class="upload-box">
               <div style="font-size:13px;font-weight:700;margin-bottom:6px">📁 Upload Files to GitHub & Host</div>
               <div style="font-size:12px;color:var(--muted);margin-bottom:12px">
-                Select your project files or folder (must include <code>package.json</code> with a <code>start</code> script).
+                Select your project files or folder (must include <code>package.json</code> with a <code>start</code> script). Files will be pushed to your selected GitHub repo.
               </div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
                 <div style="flex:1;min-width:200px">
-                  <label style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-2);margin-bottom:6px;font-weight:800">Select Files</label>
+                  <label style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-2);margin-bottom:6px;font-weight:700">Select Files</label>
                   <input type="file" id="ghFilesInput" multiple>
                 </div>
                 <div style="flex:1;min-width:200px">
-                  <label style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-2);margin-bottom:6px;font-weight:800">Or Select Folder</label>
+                  <label style="display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-2);margin-bottom:6px;font-weight:700">Or Select Folder</label>
                   <input type="file" id="ghFolderInput" webkitdirectory directory multiple>
                 </div>
               </div>
@@ -741,6 +554,7 @@ pre{
                 <button type="button" class="btn btn-primary btn-sm" id="uploadAndHostBtn">⬆ Upload & Host on Heroku</button>
               </div>
             </div>
+
             <p id="ghDeployStatus" style="font-size:12px;color:var(--purple);margin-top:10px"></p>
           </div>
         </div>
@@ -754,8 +568,10 @@ pre{
             <button type="submit" class="btn btn-primary">＋ Add Custom Domain</button>
           </form>
           <div class="table-wrap">
-            <table><thead><tr><th>Domain</th><th>Type</th><th>Heroku DNS Target (CNAME)</th></tr></thead>
-            <tbody id="detailDomainsBody"><tr><td colspan="3">Loading DNS records…</td></tr></tbody></table>
+            <table>
+              <thead><tr><th>Domain</th><th>Type</th><th>Heroku DNS Target (CNAME)</th></tr></thead>
+              <tbody id="detailDomainsBody"><tr><td colspan="3">Loading DNS records…</td></tr></tbody>
+            </table>
           </div>
         </div>
 
@@ -771,13 +587,19 @@ pre{
         </div>
 
         <div id="tab-ssl" class="tab-pane hidden">
-          <div style="padding:13px 15px;border-radius:11px;background:#8b5cf614;border:1px solid #b09aff33;margin-bottom:16px;font-size:12px;line-height:1.6">
+          <div style="padding:12px 14px;border-radius:10px;background:#7c5cff12;border:1px solid #a98aff30;margin-bottom:16px;font-size:12px">
             <strong>How SSL Works on Heroku:</strong> Default <code>*.herokuapp.com</code> apps have SSL automatically. For custom domains, Heroku ACM (Let's Encrypt) issues SSL automatically once DNS CNAME is pointed—or you can manually upload a Certificate Chain + Private Key below.
           </div>
           <div id="detailSslList" style="font-size:12px;color:var(--text-2);margin-bottom:16px">Loading SSL endpoints…</div>
           <form id="detailSslForm">
-            <div class="field"><label>Manual Certificate Chain (PEM)</label><textarea id="detailSslCert" placeholder="-----BEGIN CERTIFICATE-----" required></textarea></div>
-            <div class="field"><label>Manual Private Key (PEM)</label><textarea id="detailSslKey" placeholder="-----BEGIN PRIVATE KEY-----" required></textarea></div>
+            <div class="field">
+              <label>Manual Certificate Chain (PEM)</label>
+              <textarea id="detailSslCert" placeholder="-----BEGIN CERTIFICATE-----" required></textarea>
+            </div>
+            <div class="field">
+              <label>Manual Private Key (PEM)</label>
+              <textarea id="detailSslKey" placeholder="-----BEGIN PRIVATE KEY-----" required></textarea>
+            </div>
             <button class="btn btn-primary">Upload Manual SSL Certificate</button>
           </form>
         </div>
@@ -797,13 +619,15 @@ pre{
       </div>
     </section>
 
-    <!-- ============ ADMIN VIEWS ============ -->
     <section id="view-customers" class="view hidden">
       <div class="page-head"><p class="eyebrow">CUSTOMER MANAGEMENT</p><h1>Customers</h1><p>Manage customer accounts and app slot limits.</p></div>
       <div class="panel">
         <div class="panel-head"><div><h2>All customers</h2></div><button class="btn btn-secondary btn-sm" id="refreshUsers">Refresh</button></div>
         <div class="table-wrap">
-          <table><thead><tr><th>Email</th><th>Apps</th><th>Limit</th><th>Status</th><th>Manage</th></tr></thead><tbody id="usersTable"></tbody></table>
+          <table>
+            <thead><tr><th>Email</th><th>Apps</th><th>Limit</th><th>Status</th><th>Manage</th></tr></thead>
+            <tbody id="usersTable"></tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -840,9 +664,6 @@ let logPollTimer = null;
 let removedEnvKeys = [];
 let pickedFiles = [];
 
-const WHATSAPP_NUMBER = '94770475809';
-
-/* ===== API HELPER ===== */
 async function api(url, options = {}) {
   const r = await fetch(url, {
     credentials: 'same-origin',
@@ -862,7 +683,6 @@ function esc(v) {
 }
 function initial(email) { return (email || '?').trim()[0].toUpperCase(); }
 
-/* ===== TOAST ===== */
 function toast(message, type = 'success') {
   const wrap = $('toastWrap');
   const el = document.createElement('div');
@@ -873,52 +693,31 @@ function toast(message, type = 'success') {
     el.style.opacity = '0';
     el.style.transform = 'translateX(120%)';
     setTimeout(() => el.remove(), 300);
-  }, 3800);
+  }, 3500);
 }
 
-/* ===== WHATSAPP ORDER FLOW ===== */
-window.buyPlan = function(planName, price) {
-  const modal = document.createElement('div');
-  modal.className = 'modal-overlay';
-  modal.innerHTML = `
-    <div class="modal">
-      <button class="modal-close" onclick="this.closest('.modal-overlay').remove()">✕</button>
-      <div class="modal-head">
-        <h2>Complete your order</h2>
-        <p>Pay via bank transfer, then send us the payment slip on WhatsApp to activate your plan.</p>
-      </div>
-      <div class="order-summary">
-        <div class="os-row"><span>Plan</span><span><strong>${esc(planName)}</strong></span></div>
-        <div class="os-row"><span>Duration</span><span>1 Month</span></div>
-        <div class="os-row total"><span>Total</span><span class="v">Rs ${price}.00</span></div>
-      </div>
-      <div class="bank-card">
-        <div class="bk-label">Bank Transfer</div>
-        <div class="bank-num" id="bankNum">0770475809</div>
-        <div class="bank-name">SASIYA HOST — Commercial Bank</div>
-        <button class="btn btn-secondary btn-sm copy-btn" onclick="navigator.clipboard.writeText('0770475809');toast('Account number copied!')">📋 Copy Account Number</button>
-      </div>
-      <div style="font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.6">
-        After payment, send your <strong>payment slip</strong> + your <strong>login email</strong> to WhatsApp <strong>+94 77 047 5809</strong>. Your plan will be activated within minutes.
-      </div>
-      <a class="btn btn-success btn-block btn-lg" id="waOrderBtn" target="_blank" rel="noopener" style="text-decoration:none">
-        💬 Send Payment Slip on WhatsApp
-      </a>
+function emptyState(title, text) {
+  return `<div class="empty-state" style="grid-column:1/-1"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
+}
+
+function appCard(app, isAdmin) {
+  const name = typeof app === 'string' ? app : app.appName;
+  const owner = typeof app === 'object' && app.assignedEmail ? app.assignedEmail : '';
+  const gh = typeof app === 'object' && app.githubRepo ? ` • Repo: ${app.githubRepo}` : '';
+  const safe = esc(name);
+  return `<article class="app-card" onclick="openAppDetail('${safe}')">
+    <div class="app-head">
+      <h3>${safe}</h3>
+      <span class="pill green"><span class="dot pulse"></span> ACTIVE</span>
     </div>
-  `;
-  document.body.appendChild(modal);
-  modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
+    <div class="app-sub">${owner ? `Owner: ${esc(owner)}${esc(gh)}` : `Click to manage${esc(gh)}`}</div>
+    <div class="toolbar" onclick="event.stopPropagation()">
+      <button class="btn btn-primary btn-sm" onclick="openAppDetail('${safe}')">Open App Panel →</button>
+      ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteApp('${safe}')">Delete</button>` : ''}
+    </div>
+  </article>`;
+}
 
-  const email = currentUser?.email || 'my account';
-  const msg = encodeURIComponent(
-    `Hi SASIYA HOST 👋\n\nI want to buy the *${planName}* hosting plan.\n\n` +
-    `• Plan: ${planName}\n• Price: Rs ${price}.00 / month\n• Account Email: ${email}\n\n` +
-    `I have sent the payment. Here is my payment slip 👇`
-  );
-  $('waOrderBtn').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
-};
-
-/* ===== VIEW SWITCH ===== */
 function switchView(view) {
   if (view !== 'appdetail' && logPollTimer) {
     clearInterval(logPollTimer);
@@ -937,8 +736,6 @@ document.addEventListener('click', e => {
   const link = e.target.closest('[data-view]');
   if (link) { e.preventDefault(); switchView(link.dataset.view); }
 });
-
-/* ===== SIDEBAR ===== */
 $('hamburger').onclick = () => { $('sidebar').classList.add('open'); $('overlay').classList.add('show'); };
 $('overlay').onclick = closeSidebar;
 function closeSidebar() { $('sidebar').classList.remove('open'); $('overlay').classList.remove('show'); }
@@ -946,15 +743,24 @@ function closeSidebar() { $('sidebar').classList.remove('open'); $('overlay').cl
 function showLogin() { $('loginView').classList.remove('hidden'); $('appView').classList.add('hidden'); }
 function showApp() { $('loginView').classList.add('hidden'); $('appView').classList.remove('hidden'); }
 
-/* ===== START ===== */
 async function start() {
+  const url = new URL(location.href);
+  if (url.searchParams.get('login_error')) {
+    const code = url.searchParams.get('login_error');
+    const msg = code === 'disabled' ? 'Your account is disabled.' : 'GitHub sign in failed. Please try again.';
+    toast(msg, 'error');
+    history.replaceState({}, '', '/');
+  }
+
   try {
     const d = await api('/api/me');
     currentUser = d.user;
     render(d);
 
-    const url = new URL(location.href);
-    if (url.searchParams.get('gh_connected') === '1') {
+    if (url.searchParams.get('gh_logged_in') === '1') {
+      toast(`Signed in with GitHub${d.user.githubUsername ? ' (@' + d.user.githubUsername + ')' : ''}!`);
+      history.replaceState({}, '', '/');
+    } else if (url.searchParams.get('gh_connected') === '1') {
       toast('GitHub connected to your panel!');
       const targetApp = url.searchParams.get('app') || (d.apps[0]?.appName || '');
       history.replaceState({}, '', '/');
@@ -968,7 +774,6 @@ async function start() {
   }
 }
 
-/* ===== LOGIN ===== */
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = e.target.querySelector('button');
@@ -987,37 +792,6 @@ $('logoutBtn').onclick = async () => {
   try { await api('/api/logout', { method: 'POST' }); } finally { currentUser = null; showLogin(); }
 };
 
-/* ===== APP CARDS ===== */
-function appCard(app, isAdmin) {
-  const name = typeof app === 'string' ? app : app.appName;
-  const owner = typeof app === 'object' && app.assignedEmail ? app.assignedEmail : '';
-  const gh = typeof app === 'object' && app.githubRepo ? ` • Repo: ${app.githubRepo}` : '';
-  const safe = esc(name);
-  const icon = (name || '?')[0].toUpperCase();
-  return `<article class="app-card" onclick="openAppDetail('${safe}')">
-    <div class="app-head">
-      <div style="display:flex;align-items:center;gap:12px;min-width:0">
-        <div class="app-icon">${esc(icon)}</div>
-        <div style="min-width:0">
-          <h3>${safe}</h3>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px">${owner ? 'Bot Application' : 'Hosted App'}</div>
-        </div>
-      </div>
-      <span class="pill green"><span class="dot pulse"></span> ACTIVE</span>
-    </div>
-    <div class="app-sub">${owner ? `Owner: ${esc(owner)}${esc(gh)}` : `Click to manage${esc(gh)}`}</div>
-    <div class="toolbar" onclick="event.stopPropagation()">
-      <button class="btn btn-primary btn-sm" onclick="openAppDetail('${safe}')">Open Panel →</button>
-      ${isAdmin ? `<button class="btn btn-danger btn-sm" onclick="deleteApp('${safe}')">Delete</button>` : ''}
-    </div>
-  </article>`;
-}
-
-function emptyState(title, text) {
-  return `<div class="empty-state" style="grid-column:1/-1"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
-}
-
-/* ===== APP DETAIL ===== */
 window.openAppDetail = async (appName) => {
   selectedApp = appName;
   pickedFiles = [];
@@ -1048,7 +822,9 @@ async function loadAppDetailInfo() {
     $('detailLastDeploy').textContent = a.lastDeployAt ? `Last Deploy: ${new Date(a.lastDeployAt).toLocaleString()}` : 'Last Deploy: Never';
 
     const ghConnected = Boolean(a.github?.connected);
-    $('ghAccountTitle').textContent = ghConnected ? `GitHub Account: @${a.github.username || 'Connected'}` : 'GitHub Account: Not Connected';
+    $('ghAccountTitle').textContent = ghConnected
+      ? `GitHub Account: @${a.github.username || 'Connected'}`
+      : 'GitHub Account: Not Connected';
     $('ghAccountSub').textContent = ghConnected
       ? 'GitHub is linked to your panel. Select a repo, upload files, and host on Heroku.'
       : 'Click "Connect GitHub" to link your GitHub account to your panel.';
@@ -1060,7 +836,9 @@ async function loadAppDetailInfo() {
     $('ghBranchInput').value = a.github?.branch || 'main';
     $('ghAutoDeployCheck').checked = Boolean(a.github?.autoDeploy);
 
-    if (ghConnected) await loadConnectedGithubRepos(a.github?.repo || '');
+    if (ghConnected) {
+      await loadConnectedGithubRepos(a.github?.repo || '');
+    }
 
     $('detailProcesses').innerHTML = a.processes?.length
       ? a.processes.map(p => `
@@ -1073,7 +851,9 @@ async function loadAppDetailInfo() {
           <td><code>${esc(p.command)}</code></td>
         </tr>`).join('')
       : `<tr><td colspan="6">No dynos running yet. Connect GitHub, select a repo, upload files & host.</td></tr>`;
-  } catch (x) { toast(x.message, 'error'); }
+  } catch (x) {
+    toast(x.message, 'error');
+  }
 }
 
 $('backFromDetail').onclick = () => switchView('dashboard');
@@ -1091,6 +871,7 @@ function switchDetailTab(tabName) {
   $$('.tab-btn', $('detailTabs')).forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
   $$('.tab-pane').forEach(p => p.classList.add('hidden'));
   $('tab-' + tabName)?.classList.remove('hidden');
+
   if (tabName === 'dns') loadDetailDomains();
   if (tabName === 'env') loadDetailEnv();
   if (tabName === 'ssl') loadDetailSsl();
@@ -1102,7 +883,6 @@ $('detailTabs').addEventListener('click', e => {
   if (btn) switchDetailTab(btn.dataset.tab);
 });
 
-/* ===== GITHUB ===== */
 $('connectGithubBtn').onclick = () => {
   const q = selectedApp ? `?app=${encodeURIComponent(selectedApp)}` : '';
   location.href = `/api/github/connect${q}`;
@@ -1151,6 +931,7 @@ $('ghRepoList').addEventListener('click', e => {
   item.classList.add('selected');
   item.querySelector('.pill').textContent = 'SELECTED';
   item.querySelector('.pill').classList.add('purple');
+
   $('ghSelectedRepo').value = item.dataset.repo;
   if (item.dataset.branch) $('ghBranchInput').value = item.dataset.branch;
   $('ghDeployStatus').textContent = `Selected ${item.dataset.repo}. Upload files or click Host / Deploy Repo.`;
@@ -1163,13 +944,19 @@ function handleFilePick(fileList) {
   });
   pickedFiles = list.map(f => {
     let rel = (f.webkitRelativePath || f.name).replace(/\\/g, '/').replace(/^\/+/, '');
-    if (f.webkitRelativePath && rel.includes('/')) rel = rel.split('/').slice(1).join('/');
+    if (f.webkitRelativePath && rel.includes('/')) {
+      rel = rel.split('/').slice(1).join('/');
+    }
     return { file: f, path: rel || f.name };
   }).filter(x => x.path);
 
-  if (!pickedFiles.length) { $('ghSelectedFilesPreview').textContent = 'No files selected yet.'; return; }
+  if (!pickedFiles.length) {
+    $('ghSelectedFilesPreview').textContent = 'No files selected yet.';
+    return;
+  }
   $('ghSelectedFilesPreview').innerHTML = pickedFiles
-    .map(x => `<div>• ${esc(x.path)} (${Math.max(1, Math.round(x.file.size / 1024))} KB)</div>`).join('');
+    .map(x => `<div>• ${esc(x.path)} (${Math.max(1, Math.round(x.file.size / 1024))} KB)</div>`)
+    .join('');
 }
 
 $('ghFilesInput').addEventListener('change', e => handleFilePick(e.target.files));
@@ -1204,12 +991,22 @@ async function runUploadFiles(deployAfter) {
   try {
     const encodedFiles = [];
     for (const item of pickedFiles) {
-      encodedFiles.push({ path: item.path, contentBase64: await fileToBase64(item.file) });
+      encodedFiles.push({
+        path: item.path,
+        contentBase64: await fileToBase64(item.file)
+      });
     }
+
     const res = await api(`/api/apps/${encodeURIComponent(selectedApp)}/github/upload`, {
       method: 'POST',
-      body: JSON.stringify({ repo, branch, deployAfter, files: encodedFiles })
+      body: JSON.stringify({
+        repo,
+        branch,
+        deployAfter,
+        files: encodedFiles
+      })
     });
+
     $('ghDeployStatus').textContent = deployAfter
       ? `Uploaded ${res.uploadedCount} file(s) to ${repo} and started Heroku build (${res.buildId})!`
       : `Uploaded ${res.uploadedCount} file(s) to ${repo} (${branch}). Click "Host / Deploy Repo" to build on Heroku.`;
@@ -1263,19 +1060,26 @@ $('deployGithubBtn').onclick = async () => {
   } catch (x) {
     $('ghDeployStatus').textContent = x.message;
     toast(x.message, 'error');
-  } finally { btn.disabled = false; btn.textContent = '🚀 Host / Deploy Repo'; }
+  } finally {
+    btn.disabled = false; btn.textContent = '🚀 Host / Deploy Repo';
+  }
 };
 
-/* ===== DNS ===== */
 async function loadDetailDomains() {
   if (!selectedApp) return;
   try {
     const d = await api(`/api/apps/${encodeURIComponent(selectedApp)}/domains`);
     $('detailDomainsBody').innerHTML = d.domains.length
       ? d.domains.map(dom => `
-        <tr><td><strong>${esc(dom.hostname)}</strong></td><td><span class="pill purple">${esc(dom.kind || 'custom')}</span></td><td><code>${esc(dom.cname)}</code></td></tr>`).join('')
+        <tr>
+          <td><strong>${esc(dom.hostname)}</strong></td>
+          <td><span class="pill purple">${esc(dom.kind || 'custom')}</span></td>
+          <td><code>${esc(dom.cname)}</code></td>
+        </tr>`).join('')
       : `<tr><td colspan="3">No domains found.</td></tr>`;
-  } catch (x) { $('detailDomainsBody').innerHTML = `<tr><td colspan="3">${esc(x.message)}</td></tr>`; }
+  } catch (x) {
+    $('detailDomainsBody').innerHTML = `<tr><td colspan="3">${esc(x.message)}</td></tr>`;
+  }
 }
 
 $('addDomainForm').addEventListener('submit', async e => {
@@ -1292,7 +1096,6 @@ $('addDomainForm').addEventListener('submit', async e => {
   } catch (x) { toast(x.message, 'error'); }
 });
 
-/* ===== ENV ===== */
 async function loadDetailEnv() {
   if (!selectedApp) return;
   removedEnvKeys = [];
@@ -1300,8 +1103,12 @@ async function loadDetailEnv() {
   try {
     const d = await api(`/api/apps/${encodeURIComponent(selectedApp)}/config-vars`);
     const entries = Object.entries(d.configVars || {});
-    $('detailEnvRows').innerHTML = entries.length ? entries.map(([k, v]) => envRowHtml(k, v)).join('') : envRowHtml('', '');
-  } catch (x) { $('detailEnvRows').innerHTML = `<p style="color:var(--red);font-size:12px">${esc(x.message)}</p>`; }
+    $('detailEnvRows').innerHTML = entries.length
+      ? entries.map(([k, v]) => envRowHtml(k, v)).join('')
+      : envRowHtml('', '');
+  } catch (x) {
+    $('detailEnvRows').innerHTML = `<p style="color:var(--red);font-size:12px">${esc(x.message)}</p>`;
+  }
 }
 
 function envRowHtml(k = '', v = '') {
@@ -1339,14 +1146,13 @@ $('detailSaveEnvBtn').onclick = async () => {
   } catch (x) { toast(x.message, 'error'); }
 };
 
-/* ===== SSL ===== */
 async function loadDetailSsl() {
   if (!selectedApp) return;
   $('detailSslList').textContent = 'Loading SSL endpoints…';
   try {
     const d = await api(`/api/apps/${encodeURIComponent(selectedApp)}/ssl`);
     $('detailSslList').innerHTML = d.endpoints.length
-      ? d.endpoints.map(ep => `<div style="padding:9px 11px;background:#ffffff06;border-radius:9px;margin-bottom:6px">
+      ? d.endpoints.map(ep => `<div style="padding:8px 10px;background:#ffffff06;border-radius:8px;margin-bottom:6px">
           <strong>CNAME:</strong> <code>${esc(ep.cname)}</code> • <strong>Expires:</strong> ${esc(ep.expiresAt || 'N/A')}
         </div>`).join('')
       : '<span style="color:var(--muted)">No manual SNI SSL endpoints uploaded. Automatic HTTPS/ACM applies where supported.</span>';
@@ -1359,7 +1165,10 @@ $('detailSslForm').addEventListener('submit', async e => {
   try {
     await api(`/api/apps/${encodeURIComponent(selectedApp)}/ssl`, {
       method: 'POST',
-      body: JSON.stringify({ certificateChain: $('detailSslCert').value, privateKey: $('detailSslKey').value })
+      body: JSON.stringify({
+        certificateChain: $('detailSslCert').value,
+        privateKey: $('detailSslKey').value
+      })
     });
     toast('Manual SSL certificate uploaded!');
     e.target.reset();
@@ -1367,7 +1176,6 @@ $('detailSslForm').addEventListener('submit', async e => {
   } catch (x) { toast(x.message, 'error'); }
 });
 
-/* ===== LOGS ===== */
 async function loadDetailLogs() {
   if (!selectedApp) return;
   try {
@@ -1382,7 +1190,6 @@ $('autoRefreshLogs').onchange = (e) => {
   if (e.target.checked) logPollTimer = setInterval(loadDetailLogs, 5000);
 };
 
-/* ===== FORMS ===== */
 $('customerCreateAppForm').addEventListener('submit', async e => {
   e.preventDefault();
   const btn = e.target.querySelector('button');
@@ -1482,7 +1289,6 @@ async function loadDashboardApps() {
   try {
     const d = await api('/api/admin/apps');
     $('dashboardApps').innerHTML = d.apps.slice(0, 6).map(a => appCard(a, true)).join('') || emptyState('No apps yet', 'Create and assign an app.');
-    $('hsApps').textContent = d.apps.length;
   } catch (_) {}
 }
 
@@ -1495,9 +1301,7 @@ async function loadAudit() {
 
 $('refreshUsers').onclick = loadUsers;
 $('refreshAdminApps').onclick = loadAdminApps;
-$('heroOpenApps').onclick = () => switchView(currentUser?.role === 'admin' ? 'apps' : 'myapps');
 
-/* ===== RENDER ===== */
 function render(d) {
   showApp();
   const isAdmin = d.user.role === 'admin';
@@ -1513,14 +1317,15 @@ function render(d) {
   $('adminDashboard').classList.toggle('hidden', !isAdmin);
   $('customerDashboard').classList.toggle('hidden', isAdmin);
 
-  const name = d.user.email.split('@')[0];
-  $('welcomeTitle').textContent = `Welcome back, ${name} 👋`;
-
   if (isAdmin) {
-    loadUsers(); loadAdminApps(); loadAudit(); loadDashboardApps();
+    $('welcomeTitle').textContent = 'Welcome back, ' + d.user.email.split('@')[0];
+    loadUsers();
+    loadAdminApps();
+    loadAudit();
+    loadDashboardApps();
     switchView('dashboard');
   } else {
-    $('hsApps').textContent = d.apps.length;
+    $('welcomeTitle').textContent = 'Welcome back, ' + d.user.email.split('@')[0];
     const qText = `${d.apps.length} / ${d.user.appLimit} APPS`;
     $('quota').textContent = qText;
     $('quotaMobile').textContent = qText;
