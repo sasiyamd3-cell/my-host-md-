@@ -41,6 +41,7 @@ const UserSchema = new mongoose.Schema({
   role: { type: String, enum: ["admin", "customer", "user"], default: "customer" },
   appLimit: { type: Number, default: 1, min: 0, max: 100 },
   active: { type: Boolean, default: true },
+  githubId: { type: String, default: "" },
   githubUsername: { type: String, default: "" },
   githubAvatar: { type: String, default: "" },
   githubAccessToken: { type: String, default: "" },
@@ -426,6 +427,132 @@ app.get("/", (_req, res) => res.sendFile(path.join(ROOT, "index.html")));
 app.get("/favicon.ico", (_req, res) => res.status(204).end());
 app.get("/api/health", (_req, res) => res.json({ success: true, service: "SASIYA HOST V2" }));
 
+/* ---------- GITHUB OAUTH LOGIN (PUBLIC) ---------- */
+app.get("/api/auth/github", (req, res) => {
+  if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET) {
+    return res.status(500).send("Missing GitHub OAuth credentials.");
+  }
+  const state = crypto.randomBytes(20).toString("hex");
+  req.session.ghLoginState = state;
+
+  const redirectUri = `${getBaseUrl()}/api/auth/github/callback`;
+  const params = new URLSearchParams({
+    client_id: GITHUB_CLIENT_ID,
+    redirect_uri: redirectUri,
+    scope: "repo read:user user:email",
+    state
+  });
+  res.redirect(`https://github.com/login/oauth/authorize?${params.toString()}`);
+});
+
+app.get(
+  "/api/auth/github/callback",
+  asyncHandler(async (req, res) => {
+    const { code, state } = req.query;
+    const expectedState = req.session.ghLoginState;
+    delete req.session.ghLoginState;
+
+    if (!code || !state || state !== expectedState) {
+      return res.redirect("/?login_error=invalid_state");
+    }
+
+    const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_id: GITHUB_CLIENT_ID,
+        client_secret: GITHUB_CLIENT_SECRET,
+        code: String(code)
+      }),
+      signal: AbortSignal.timeout(15000)
+    });
+    const tokenData = await tokenRes.json();
+    const accessToken = tokenData.access_token;
+    if (!accessToken) {
+      return res.redirect("/?login_error=token_failed");
+    }
+
+    const ghUserRes = await fetch("https://api.github.com/user", {
+      headers: ghAuthHeaders(accessToken),
+      signal: AbortSignal.timeout(15000)
+    });
+    if (!ghUserRes.ok) {
+      return res.redirect("/?login_error=profile_failed");
+    }
+    const ghUser = await ghUserRes.json();
+
+    let email = String(ghUser.email || "").trim().toLowerCase();
+    if (!validEmail(email)) {
+      const emailsRes = await fetch("https://api.github.com/user/emails", {
+        headers: ghAuthHeaders(accessToken),
+        signal: AbortSignal.timeout(15000)
+      });
+      if (emailsRes.ok) {
+        const emails = await emailsRes.json();
+        const primary = Array.isArray(emails)
+          ? emails.find((e) => e.primary && e.verified) || emails.find((e) => e.verified) || emails[0]
+          : null;
+        if (primary?.email) email = String(primary.email).trim().toLowerCase();
+      }
+    }
+    if (!validEmail(email) && ghUser.login) {
+      email = `${String(ghUser.login).toLowerCase()}@users.noreply.github.com`;
+    }
+    if (!validEmail(email)) {
+      return res.redirect("/?login_error=no_email");
+    }
+
+    const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    const targetRole = adminEmail && email === adminEmail ? "admin" : "customer";
+    const ghId = String(ghUser.id || "");
+
+    let user = await User.findOne({ $or: [{ email }, ...(ghId ? [{ githubId: ghId }] : [])] });
+    if (!user) {
+      const randomPassHash = await bcrypt.hash(crypto.randomBytes(24).toString("hex"), 10);
+      user = await User.create({
+        email,
+        passwordHash: randomPassHash,
+        role: targetRole,
+        appLimit: targetRole === "admin" ? 100 : 1,
+        active: true,
+        githubId: ghId,
+        githubUsername: ghUser.login || "",
+        githubAvatar: ghUser.avatar_url || "",
+        githubAccessToken: accessToken,
+        githubConnectedAt: new Date()
+      });
+    } else {
+      if (!user.active) {
+        return res.redirect("/?login_error=disabled");
+      }
+      if (user.role === "user") user.role = "customer";
+      if (targetRole === "admin") user.role = "admin";
+      if (ghId) user.githubId = ghId;
+      user.githubUsername = ghUser.login || user.githubUsername;
+      user.githubAvatar = ghUser.avatar_url || user.githubAvatar;
+      user.githubAccessToken = accessToken;
+      user.githubConnectedAt = new Date();
+      await user.save();
+    }
+
+    await Audit.create({
+      actorEmail: user.email,
+      action: "GITHUB_LOGIN",
+      target: ghUser.login || user.email
+    }).catch(() => {});
+
+    req.session.regenerate((err) => {
+      if (err) return res.redirect("/?login_error=session");
+      req.session.user = { id: String(user._id), email: user.email, role: user.role };
+      req.session.save((saveErr) => {
+        if (saveErr) return res.redirect("/?login_error=session");
+        res.redirect("/?gh_logged_in=1");
+      });
+    });
+  })
+);
+
+/* ---------- EMAIL + PASSWORD LOGIN (STABLE) ---------- */
 app.post(
   "/api/login",
   loginLimiter,
@@ -437,23 +564,28 @@ app.post(
       return res.status(400).json({ success: false, message: "Enter a valid email and password." });
     }
     const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
-    const targetRole = adminEmail && email === adminEmail ? "admin" : "customer";
-    const passwordHash = await bcrypt.hash(password, 10);
+    const isAdminEmail = Boolean(adminEmail && email === adminEmail);
 
     let user = await User.findOne({ email });
     if (!user) {
+      const passwordHash = await bcrypt.hash(password, 10);
       user = await User.create({
         email,
         passwordHash,
-        role: targetRole,
-        appLimit: targetRole === "admin" ? 100 : 1,
+        role: isAdminEmail ? "admin" : "customer",
+        appLimit: isAdminEmail ? 100 : 1,
         active: true
       });
     } else {
+      if (!user.active) {
+        return res.status(403).json({ success: false, message: "Account disabled by admin." });
+      }
+      const validPass = await bcrypt.compare(password, user.passwordHash);
+      if (!validPass) {
+        return res.status(401).json({ success: false, message: "Incorrect password. Or sign in with GitHub." });
+      }
       if (user.role === "user") user.role = "customer";
-      if (targetRole === "admin") user.role = "admin";
-      user.passwordHash = passwordHash;
-      user.active = true;
+      if (isAdminEmail) user.role = "admin";
       await user.save();
     }
 
@@ -507,6 +639,7 @@ app.get(
   })
 );
 
+/* ---------- IN-APP GITHUB CONNECT / RECONNECT ---------- */
 app.get("/api/github/connect", requireAuth, (req, res) => {
   if (!GITHUB_CLIENT_ID || !GITHUB_CLIENT_SECRET) {
     return res.status(500).send("Missing GitHub OAuth credentials.");
@@ -520,7 +653,7 @@ app.get("/api/github/connect", requireAuth, (req, res) => {
   const params = new URLSearchParams({
     client_id: GITHUB_CLIENT_ID,
     redirect_uri: redirectUri,
-    scope: "repo read:user",
+    scope: "repo read:user user:email",
     state
   });
   res.redirect(`https://github.com/login/oauth/authorize?${params.toString()}`);
@@ -563,6 +696,7 @@ app.get(
     const ghUser = ghUserRes.ok ? await ghUserRes.json() : {};
 
     await User.findByIdAndUpdate(req.session.user.id, {
+      githubId: String(ghUser.id || ""),
       githubAccessToken: accessToken,
       githubUsername: ghUser.login || "",
       githubAvatar: ghUser.avatar_url || "",
@@ -721,7 +855,7 @@ app.get(
   requireAuth,
   requireAdmin,
   asyncHandler(async (_req, res) => {
-    const users = await User.find({ role: { $ne: "admin" } }).select("email role appLimit active createdAt").sort({ createdAt: -1 }).lean();
+    const users = await User.find({ role: { $ne: "admin" } }).select("email role appLimit active githubUsername createdAt").sort({ createdAt: -1 }).lean();
     const counts = await HostedApp.aggregate([{ $group: { _id: "$owner", count: { $sum: 1 } } }]);
     const countMap = new Map(counts.map((x) => [String(x._id), x.count]));
     res.json({
@@ -729,6 +863,7 @@ app.get(
       users: users.map((u) => ({
         id: String(u._id),
         email: u.email,
+        githubUsername: u.githubUsername || "",
         appLimit: u.appLimit,
         appCount: countMap.get(String(u._id)) || 0,
         active: u.active,
