@@ -1,0 +1,15 @@
+{
+  "name": "Sasiya Host V2",
+  "description": "PHP backend for SASIYA HOST V2",
+  "repository": "https://github.com/your/repo",
+  "keywords": ["php", "heroku", "sasiya"],
+  "env": {
+    "SESSION_SECRET": { "description": "32+ char secret", "generator": "secret" },
+    "HEROKU_API_KEY": { "description": "Heroku API key" },
+    "MONGODB_URI": { "description": "MongoDB URI" },
+    "ADMIN_EMAIL": { "description": "Admin email" },
+    "GITHUB_CLIENT_SECRET": { "description": "GitHub OAuth secret" },
+    "APP_BASE_URL": { "description": "Base URL" }
+  },
+  "buildpacks": [{ "url": "heroku/php" }]
+}
